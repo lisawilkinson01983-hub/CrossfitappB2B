@@ -28,6 +28,23 @@ export async function register() {
     setTimeout(run, 60 * 1000).unref?.(); // first check a minute after start-up
   }
 
+  // Expired-story cleanup (src/lib/storyCleanup.ts): a story is meant to be
+  // 24-hour and ephemeral, but its row and media previously just sat there
+  // forever once "expired" — this is what actually deletes them, including
+  // the files on disk, which is what makes this worth running on a server
+  // timer rather than, say, a one-off backfill script. Hourly is plenty
+  // granular for something on a 24-hour clock.
+  const gs = globalThis as { __b2bStoryCleanupTimer?: ReturnType<typeof setInterval> };
+  if (process.env.NEXT_RUNTIME === "nodejs" && !gs.__b2bStoryCleanupTimer) {
+    const { cleanupExpiredStories } = await import("./lib/storyCleanup");
+    const run = () => {
+      cleanupExpiredStories().catch((err) => console.error("[story cleanup] failed:", err));
+    };
+    gs.__b2bStoryCleanupTimer = setInterval(run, 60 * 60 * 1000);
+    gs.__b2bStoryCleanupTimer.unref?.();
+    setTimeout(run, 2 * 60 * 1000).unref?.(); // first check 2 minutes after start-up
+  }
+
   if (!process.env.SENTRY_DSN) return;
 
   const Sentry = await import("@sentry/nextjs");
