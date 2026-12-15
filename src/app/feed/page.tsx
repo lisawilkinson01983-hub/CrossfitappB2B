@@ -85,37 +85,43 @@ export default async function FeedPage({
   }
 
   return (
-    <main className="mx-auto max-w-2xl px-4 pt-8 pb-28">
-      {!currentUser?.hasSeenFeedTour && (
-        <SectionOnboarding
-          section="feed"
-          cards={[
-            {
-              emoji: "🏠",
-              title: "Feed",
-              body: "See workouts, PBs, and updates from people you follow — and post your own.",
-            },
-          ]}
-        />
-      )}
-      <NavBar />
-      <ResultsPrompt />
+    // No horizontal padding here — ordinary posts in FeedPostList run their
+    // media edge to edge, full device width. Everything else that still
+    // wants a gutter (the tour card, nav, stories, composer) gets its own
+    // px-4 wrapper below instead of inheriting one from `main`.
+    <main className="mx-auto max-w-2xl pt-8 pb-28">
+      <div className="px-4">
+        {!currentUser?.hasSeenFeedTour && (
+          <SectionOnboarding
+            section="feed"
+            cards={[
+              {
+                emoji: "🏠",
+                title: "Feed",
+                body: "See workouts, PBs, and updates from people you follow — and post your own.",
+              },
+            ]}
+          />
+        )}
+        <NavBar />
+        <ResultsPrompt />
 
-      <div className="mt-4">
-        <StoriesBar
-          currentUser={{ id: session.user.id, name: currentUser?.name ?? "You", photo: currentUser?.photo ?? null }}
-          myStatus={currentUser?.status ?? null}
-          statusEntries={statusBarEntries}
-          autoOpenStoryId={autoOpenStoryId}
-        />
-      </div>
+        <div className="mt-4">
+          <StoriesBar
+            currentUser={{ id: session.user.id, name: currentUser?.name ?? "You", photo: currentUser?.photo ?? null }}
+            myStatus={currentUser?.status ?? null}
+            statusEntries={statusBarEntries}
+            autoOpenStoryId={autoOpenStoryId}
+          />
+        </div>
 
-      <div className="mt-4">
-        <PostComposer
-          currentUserName={currentUser?.name ?? "You"}
-          currentUserPhoto={currentUser?.photo ?? null}
-          canPostWorkout={currentUser?.accountType === "ATHLETE"}
-        />
+        <div className="mt-4">
+          <PostComposer
+            currentUserName={currentUser?.name ?? "You"}
+            currentUserPhoto={currentUser?.photo ?? null}
+            canPostWorkout={currentUser?.accountType === "ATHLETE"}
+          />
+        </div>
       </div>
 
       <FeedPostList

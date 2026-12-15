@@ -106,12 +106,12 @@ export function FeedPostList({
   }
 
   return (
-    <div className="mt-6 flex flex-col gap-4">
+    <div className="mt-6 flex flex-col">
       {pendingNewPosts.length > 0 && (
         <button
           type="button"
           onClick={showNewPosts}
-          className="sticky top-2 z-10 self-center rounded-full bg-b2b-pink px-4 py-2 text-sm font-semibold text-white shadow-md hover:bg-b2b-pink-dark"
+          className="sticky top-2 z-10 mb-4 self-center rounded-full bg-b2b-pink px-4 py-2 text-sm font-semibold text-white shadow-md hover:bg-b2b-pink-dark"
         >
           ↑ {pendingNewPosts.length} new {pendingNewPosts.length === 1 ? "post" : "posts"}
         </button>
@@ -134,7 +134,7 @@ export function FeedPostList({
           type="button"
           onClick={loadMore}
           disabled={loading}
-          className="self-center rounded-full border border-b2b-purple/15 bg-b2b-card px-5 py-2 text-sm font-medium text-b2b-ink hover:border-b2b-purple/30 disabled:opacity-50"
+          className="mt-4 self-center rounded-full border border-b2b-purple/15 bg-b2b-card px-5 py-2 text-sm font-medium text-b2b-ink hover:border-b2b-purple/30 disabled:opacity-50"
         >
           {loading ? "Loading..." : "Load more"}
         </button>

@@ -799,21 +799,23 @@ export function PostCard({
       <div
         ref={containerRef}
         id={`post-${post.feedItemId}`}
-        className={`bg-b2b-card ${
+        className={`${
           popped || post.sharedBy
-            ? `rounded-xl border p-4 ${
+            ? `bg-b2b-card rounded-xl border p-4 ${
                 isPb
                   ? "border-yellow-400 shadow-[0_0_0_1px_rgba(240,192,32,0.35),0_8px_20px_-12px_rgba(240,192,32,0.6)]"
                   : "border-b2b-purple/10"
               }`
-            : // An ordinary, inline post: no box of its own — media runs
-              // edge to edge and a thin bottom border is what separates it
-              // from the next post, Instagram-style, rather than every post
-              // being its own bordered card. A PB still gets picked out,
-              // just as a gold divider instead of a glowing box (there's no
-              // box left to glow).
+            : // An ordinary, inline post: no box of its own — no card
+              // background either, so it sits directly on the page like the
+              // rest of the feed, not as a white rectangle on a beige page.
+              // Media runs edge to edge and a thin bottom border is what
+              // separates it from the next post, Instagram-style, rather
+              // than every post being its own bordered card. A PB still
+              // gets picked out, just as a gold divider instead of a
+              // glowing box (there's no box left to glow).
               `border-b ${isPb ? "border-yellow-400" : "border-b2b-purple/10"}`
-        } ${popped ? "max-h-[85vh] overflow-y-auto shadow-2xl" : ""}`}
+        } ${popped ? "max-h-[85vh] overflow-y-auto shadow-2xl" : post.sharedBy ? "mx-4 my-3" : ""}`}
       >
       {/* A shared post looks like an ordinary post from whoever shared it —
           their photo/name up top, their message as the body — with the
