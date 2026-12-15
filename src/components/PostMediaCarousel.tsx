@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { ExpandableImage } from "@/components/ExpandableImage";
+import { AutoplayVideo } from "@/components/AutoplayVideo";
 import type { PostMediaItem } from "@/components/PostCard";
 
 // `heightClassName` only ever applies to the photo branch — a video sizes
@@ -17,20 +18,7 @@ function MediaItem({
   heightClassName: string;
 }) {
   return item.kind === "VIDEO" ? (
-    // Width-driven (capped to a phone-sized column, mx-auto to center it in
-    // a wider card), not the photo's w-full/object-cover — a vertical video
-    // otherwise gets capped by height first and ends up narrow with empty
-    // space either side. Height is left unconstrained so it follows the
-    // video's real aspect ratio rather than getting distorted or
-    // letterboxed to hit a height cap.
-    <video
-      controls
-      poster={item.thumbnail ?? undefined}
-      preload="metadata"
-      className={`mx-auto block w-full max-w-[420px] ${roundedClassName}`}
-    >
-      <source src={item.url} />
-    </video>
+    <AutoplayVideo src={item.url} poster={item.thumbnail} className={roundedClassName} />
   ) : (
     <ExpandableImage
       src={item.url}
@@ -41,14 +29,16 @@ function MediaItem({
 }
 
 /** A post's photo(s)/video(s) — a single item renders plainly, more than one becomes a swipeable carousel with dot indicators. */
-export function PostMediaCarousel({ items }: { items: PostMediaItem[] }) {
+export function PostMediaCarousel({ items, flush = false }: { items: PostMediaItem[]; flush?: boolean }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
 
   if (items.length === 0) return null;
 
+  const roundedClassName = flush ? "" : "rounded";
+
   if (items.length === 1) {
-    return <MediaItem item={items[0]} roundedClassName="mt-3 rounded" heightClassName="max-h-96" />;
+    return <MediaItem item={items[0]} roundedClassName={flush ? "" : "mt-3 rounded"} heightClassName="max-h-96" />;
   }
 
   function handleScroll() {
@@ -58,11 +48,11 @@ export function PostMediaCarousel({ items }: { items: PostMediaItem[] }) {
   }
 
   return (
-    <div className="mt-3">
+    <div className={flush ? "" : "mt-3"}>
       <div
         ref={containerRef}
         onScroll={handleScroll}
-        className="flex snap-x snap-mandatory overflow-x-auto rounded"
+        className={`flex snap-x snap-mandatory overflow-x-auto ${roundedClassName}`}
       >
         {items.map((item) => (
           <div key={item.id} className="w-full shrink-0 snap-center">
@@ -70,7 +60,7 @@ export function PostMediaCarousel({ items }: { items: PostMediaItem[] }) {
           </div>
         ))}
       </div>
-      <div className="mt-2 flex justify-center gap-1.5">
+      <div className={`flex justify-center gap-1.5 ${flush ? "py-2" : "mt-2"}`}>
         {items.map((item, i) => (
           <span
             key={item.id}

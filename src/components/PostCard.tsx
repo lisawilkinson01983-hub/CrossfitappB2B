@@ -16,6 +16,7 @@ import { Avatar } from "@/components/Avatar";
 import { LevelTags } from "@/components/LevelTags";
 import { ExpandableImage } from "@/components/ExpandableImage";
 import { PostMediaCarousel } from "@/components/PostMediaCarousel";
+import { AutoplayVideo } from "@/components/AutoplayVideo";
 import { MentionText } from "@/components/MentionText";
 import { MentionTextarea } from "@/components/MentionTextarea";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
@@ -798,28 +799,41 @@ export function PostCard({
       <div
         ref={containerRef}
         id={`post-${post.feedItemId}`}
-        className={`rounded-xl border bg-b2b-card p-4 ${
-          isPb
-            ? "border-yellow-400 shadow-[0_0_0_1px_rgba(240,192,32,0.35),0_8px_20px_-12px_rgba(240,192,32,0.6)]"
-            : "border-b2b-purple/10"
+        className={`bg-b2b-card ${
+          popped || post.sharedBy
+            ? `rounded-xl border p-4 ${
+                isPb
+                  ? "border-yellow-400 shadow-[0_0_0_1px_rgba(240,192,32,0.35),0_8px_20px_-12px_rgba(240,192,32,0.6)]"
+                  : "border-b2b-purple/10"
+              }`
+            : // An ordinary, inline post: no box of its own — media runs
+              // edge to edge and a thin bottom border is what separates it
+              // from the next post, Instagram-style, rather than every post
+              // being its own bordered card. A PB still gets picked out,
+              // just as a gold divider instead of a glowing box (there's no
+              // box left to glow).
+              `border-b ${isPb ? "border-yellow-400" : "border-b2b-purple/10"}`
         } ${popped ? "max-h-[85vh] overflow-y-auto shadow-2xl" : ""}`}
       >
       {/* A shared post looks like an ordinary post from whoever shared it —
           their photo/name up top, their message as the body — with the
           original embedded below in its own mini card, same as Facebook's
-          share style rather than Twitter's retweet-banner style. */}
-      <div className="flex items-start justify-between gap-3">
+          share style rather than Twitter's retweet-banner style. Reshares
+          keep today's fully-boxed treatment throughout (see `post.sharedBy`
+          below) — it's a distinct "quoting" pattern, not an ordinary post,
+          so it's out of scope for the edge-to-edge redesign. */}
+      <div className={`flex items-start justify-between gap-3 ${post.sharedBy || popped ? "" : "px-3 pt-3"}`}>
         {!post.sharedBy && post.linkedResult?.team ? (
-          <div className="flex min-w-0 flex-1 items-center gap-3">
+          <div className="flex min-w-0 flex-1 items-center gap-2.5">
             <div className="flex shrink-0">
               {post.linkedResult.team.members.map((m, i) => (
                 <div key={m.id} className={i > 0 ? "-ml-2.5 ring-2 ring-b2b-card rounded-full" : "rounded-full"}>
-                  <Avatar photo={m.photo} name={m.name} size={40} />
+                  <Avatar photo={m.photo} name={m.name} size={32} />
                 </div>
               ))}
             </div>
             <div className="min-w-0 flex-1">
-              <span className="break-words font-semibold">Team {post.linkedResult.team.name}</span>
+              <span className="break-words text-sm font-semibold">Team {post.linkedResult.team.name}</span>
               <p className="truncate text-xs text-b2b-ink/40">
                 {post.linkedResult.team.members.map((m) => m.name.split(" ")[0]).join(", ")}
                 {" · "}
@@ -828,18 +842,18 @@ export function PostCard({
             </div>
           </div>
         ) : (
-          <Link href={`/profile/${headerUser.id}`} className="flex min-w-0 flex-1 items-center gap-3">
+          <Link href={`/profile/${headerUser.id}`} className="flex min-w-0 flex-1 items-center gap-2.5">
             <Avatar
               photo={headerUser.photo}
               name={headerUser.name}
-              size={40}
+              size={post.sharedBy || popped ? 40 : 32}
               showSingleBadge={showsSingleBadge(headerUser)}
               verified={headerUser.verified}
               status={headerUser.status}
             />
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                <span className="break-words font-semibold hover:underline">{headerUser.name}</span>
+                <span className="break-words text-sm font-semibold hover:underline">{headerUser.name}</span>
                 <LevelTags levels={headerUser.levels} />
                 {!post.sharedBy && isPb && <span className="shrink-0 text-sm font-semibold text-yellow-600">★ PB</span>}
               </div>
@@ -969,15 +983,23 @@ export function PostCard({
         )}
 
         {post.linkedWorkout && (
-          <div className={post.sharedBy ? "" : "mt-3"}>
+          <div className={post.sharedBy ? "" : popped ? "mt-3" : "mt-3 px-3"}>
             {/* The rendered share-card image already shows the WOD name,
                 score and intensity itself (see FeedPostA/FeedPostC in
                 shareCards/templates.tsx) — repeating all of that here would
                 just double it up, so a share-card post skips straight to
                 the description, which the image deliberately leaves out to
-                stay a reasonable size. */}
+                stay a reasonable size. An ordinary (non-shared) post drops
+                the stat block's own nested box too — it sits directly in
+                the post's flow instead of a card-inside-a-card, and its
+                description moves down to the caption position below the
+                action row (see the caption block further down). */}
             {!post.isShareCard && (
-              <div className="rounded-xl border border-b2b-purple/10 bg-b2b-bg px-4 py-3">
+              <div
+                className={
+                  post.sharedBy || popped ? "rounded-xl border border-b2b-purple/10 bg-b2b-bg px-4 py-3" : ""
+                }
+              >
                 <div className="flex items-center justify-between gap-3">
                   <p className="truncate text-xs font-semibold uppercase tracking-wide text-b2b-ink/40">
                     {post.linkedWorkout.wodName}
@@ -1002,7 +1024,7 @@ export function PostCard({
                   </div>
                 </div>
                 {post.linkedWorkout.unit === "ROUNDS_REPS" ? (
-                  <div className="mt-2.5 flex divide-x divide-b2b-purple/10">
+                  <div className={`flex divide-x divide-b2b-purple/10 ${post.sharedBy || popped ? "mt-2.5" : "mt-2.5 border-t border-b2b-purple/10 pt-2.5"}`}>
                     <div className="flex-1 pr-4">
                       <p className="text-[10px] font-semibold uppercase tracking-wide text-b2b-ink/40">Rounds</p>
                       <p className="font-display text-2xl leading-none text-b2b-ink">{post.linkedWorkout.rounds}</p>
@@ -1013,7 +1035,7 @@ export function PostCard({
                     </div>
                   </div>
                 ) : (
-                  <div className="mt-2.5">
+                  <div className={post.sharedBy || popped ? "mt-2.5" : "mt-2.5 border-t border-b2b-purple/10 pt-2.5"}>
                     <p className="text-[10px] font-semibold uppercase tracking-wide text-b2b-ink/40">
                       {WORKOUT_UNIT_LABELS[post.linkedWorkout.unit]}
                     </p>
@@ -1022,14 +1044,14 @@ export function PostCard({
                 )}
               </div>
             )}
-            {post.linkedWorkout.description && (
+            {(post.sharedBy || popped) && post.linkedWorkout.description && (
               <WorkoutDescriptionToggle description={post.linkedWorkout.description} />
             )}
           </div>
         )}
 
         {post.linkedEventWorkout && (
-          <div className={post.sharedBy ? "" : "mt-3"}>
+          <div className={post.sharedBy ? "" : popped ? "mt-3" : "mt-3 px-3"}>
             <Link
               href={`/events/${post.linkedEventWorkout.eventId}/workouts/${post.linkedEventWorkout.number}`}
               className="block rounded-xl border border-b2b-purple/10 bg-b2b-bg px-4 py-3 hover:border-b2b-pink/30"
@@ -1050,7 +1072,7 @@ export function PostCard({
         )}
 
         {post.linkedResult && (
-          <div className={post.sharedBy ? "" : "mt-3"}>
+          <div className={post.sharedBy ? "" : popped ? "mt-3" : "mt-3 px-3"}>
             <Link
               href={`/events/${post.linkedResult.event.id}/results`}
               className="relative block h-48 overflow-hidden rounded-xl"
@@ -1102,7 +1124,7 @@ export function PostCard({
         )}
 
         {post.linkedEvent && post.type !== "TEAMMATE_REQUEST" && (
-          <div className={post.sharedBy ? "" : "mt-3"}>
+          <div className={post.sharedBy ? "" : popped ? "mt-3" : "mt-3 px-3"}>
             <Link
               href={`/events/${post.linkedEvent.id}`}
               className="flex gap-3 rounded-xl border border-b2b-pink/30 bg-b2b-pink/[0.06] p-3 hover:bg-b2b-pink/10"
@@ -1156,7 +1178,9 @@ export function PostCard({
         )}
 
         {post.type === "TEAMMATE_REQUEST" && post.teammateRequests.length > 0 && (
-          <div className={`flex flex-col items-start gap-1 ${post.sharedBy ? "" : "mt-3"}`}>
+          <div
+            className={`flex flex-col items-start gap-1 ${post.sharedBy ? "" : popped ? "mt-3" : "mt-3 px-3"}`}
+          >
             {post.teammateRequests.map((req, i) => (
               <p
                 key={i}
@@ -1186,8 +1210,8 @@ export function PostCard({
             onClose={() => setEditingPost(false)}
           />
         )}
-        {!editingPost && contentText && (
-          <p className={`whitespace-pre-wrap break-words text-b2b-ink ${post.sharedBy ? "" : "mt-2"}`}>
+        {!editingPost && (post.sharedBy || popped) && contentText && (
+          <p className="whitespace-pre-wrap break-words text-b2b-ink">
             <MentionText text={contentText} />
           </p>
         )}
@@ -1197,12 +1221,16 @@ export function PostCard({
           <img
             src={post.gifUrl}
             alt=""
-            className={`w-full rounded object-cover ${post.sharedBy ? "mt-2 max-h-72" : "mt-3 max-h-96"}`}
+            className={
+              post.sharedBy || popped
+                ? "mt-2 max-h-72 w-full rounded object-cover"
+                : "mt-3 max-h-96 w-full object-cover"
+            }
           />
         )}
 
         {post.media.length > 0 ? (
-          <PostMediaCarousel items={post.media} />
+          <PostMediaCarousel items={post.media} flush={!post.sharedBy && !popped} />
         ) : (
           <>
             {post.photo && (
@@ -1217,17 +1245,20 @@ export function PostCard({
                 // photo frame's landscape-ish max-height crop.
                 className={
                   post.isShareCard
-                    ? `block aspect-square w-full rounded object-cover ${post.sharedBy ? "mt-2" : "mt-3"}`
-                    : `w-full rounded object-cover ${post.sharedBy ? "mt-2 max-h-72" : "mt-3 max-h-96"}`
+                    ? post.sharedBy || popped
+                      ? "mt-2 block aspect-square w-full rounded object-cover"
+                      : "mt-3 block aspect-square w-full object-cover"
+                    : post.sharedBy || popped
+                      ? "mt-2 max-h-72 w-full rounded object-cover"
+                      : "mt-3 max-h-96 w-full object-cover"
                 }
               />
             )}
 
             {post.video && (
-              <video
-                controls
-                poster={post.videoThumbnail ?? undefined}
-                preload="metadata"
+              <AutoplayVideo
+                src={post.video}
+                poster={post.videoThumbnail}
                 // Width-driven, not height-driven: a vertical phone video
                 // previously got capped by height first, leaving it narrow
                 // with empty space either side in a wide feed card. Capping
@@ -1237,16 +1268,20 @@ export function PostCard({
                 // ratio, the same way Instagram/TikTok show one on desktop —
                 // a max-height here would otherwise have to pick between
                 // distorting the video or letterboxing it to hit the cap.
-                className="mx-auto mt-2 block w-full max-w-[420px] rounded"
-              >
-                <source src={post.video} />
-              </video>
+                className={
+                  post.sharedBy || popped
+                    ? "mx-auto mt-2 block w-full max-w-[420px] rounded"
+                    : "mt-3 block w-full"
+                }
+              />
             )}
           </>
         )}
       </div>
 
-      <div className="mt-3 flex items-center justify-between border-t border-gray-100 pt-3 text-sm">
+      <div
+        className={`mt-3 flex items-center justify-between border-t border-gray-100 pt-3 text-sm ${post.sharedBy || popped ? "" : "px-3"}`}
+      >
         <div className="flex items-center gap-4">
           <span className="flex items-center gap-1">
             <button
@@ -1316,14 +1351,29 @@ export function PostCard({
         </button>
       </div>
 
+      {!post.sharedBy && !popped && (contentText || post.linkedWorkout?.description) && (
+        <div className="mt-2 px-3 text-b2b-ink">
+          {contentText && (
+            <p className="whitespace-pre-wrap break-words">
+              <MentionText text={contentText} />
+            </p>
+          )}
+          {post.linkedWorkout?.description && (
+            <WorkoutDescriptionToggle description={post.linkedWorkout.description} />
+          )}
+        </div>
+      )}
+
       {postReactions.length > 0 && (
-        <div className="mt-3">
+        <div className={`mt-3 ${post.sharedBy || popped ? "" : "px-3"}`}>
           <ReactionBar reactions={postReactions} onToggle={togglePostReaction} />
         </div>
       )}
 
       {showComments && (
-        <div className="mt-3 flex flex-col gap-3 border-t border-gray-100 pt-3">
+        <div
+          className={`mt-3 flex flex-col gap-3 border-t border-gray-100 pt-3 ${post.sharedBy || popped ? "" : "px-3 pb-3"}`}
+        >
           {topLevelComments.map((c) => renderComment(c, 0))}
           <ComposerBar placeholder="Add a comment..." onClick={() => setCommentComposerOpen(true)} />
           <input
