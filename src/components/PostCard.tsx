@@ -200,9 +200,18 @@ export function PostCard({
   const [likeBusy, setLikeBusy] = useState(false);
   const [showGifHeart, setShowGifHeart] = useState(false);
   const gifHeartTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [showBodyHeart, setShowBodyHeart] = useState(false);
+  const bodyHeartTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => {
     if (gifHeartTimer.current) clearTimeout(gifHeartTimer.current);
+    if (bodyHeartTimer.current) clearTimeout(bodyHeartTimer.current);
   }, []);
+
+  // A post with no photo/video/GIF has no media to double-tap, but Boxmate-
+  // style workout posts (and plain text posts) are still worth being able
+  // to double-tap-to-like somewhere — so the whole body between the header
+  // and the action icons becomes the tap target instead, same gesture.
+  const hasMedia = Boolean(post.gifUrl) || post.media.length > 0 || Boolean(post.photo) || Boolean(post.video);
 
   const [postReactions, setPostReactions] = useState(post.reactions);
   const [postReactionPickerOpen, setPostReactionPickerOpen] = useState(false);
@@ -308,6 +317,24 @@ export function PostCard({
   }
 
   const handleGifClick = useDoubleTap(handleGifDoubleTap);
+
+  function handleBodyDoubleTap() {
+    likeFromDoubleTap();
+    setShowBodyHeart(false);
+    requestAnimationFrame(() => {
+      setShowBodyHeart(true);
+      if (bodyHeartTimer.current) clearTimeout(bodyHeartTimer.current);
+      bodyHeartTimer.current = setTimeout(() => setShowBodyHeart(false), 700);
+    });
+  }
+
+  // No onSingleTap here on purpose — inner links/buttons (the description
+  // toggle, Log-this-WOD, @mentions) already fire their own onClick the
+  // instant they're tapped via normal event bubbling, same as if this
+  // wrapper didn't exist; this only ever adds a reaction to a *second*
+  // click landing anywhere in the body within the window, never delays or
+  // replaces the first one.
+  const handleBodyClick = useDoubleTap(handleBodyDoubleTap);
 
   async function togglePostReaction(emoji: string) {
     const res = await fetch(`/api/posts/${post.id}/react`, {
@@ -946,6 +973,7 @@ export function PostCard({
         )}
       </div>
 
+      <div className="relative" onClick={hasMedia ? undefined : handleBodyClick}>
       {post.sharedBy && editingShareMessage && (
         <EditModal
           title="Edit share message"
@@ -1374,6 +1402,8 @@ export function PostCard({
             )}
           </>
         )}
+      </div>
+      {!hasMedia && <DoubleTapHeart show={showBodyHeart} />}
       </div>
 
       <div
