@@ -806,15 +806,15 @@ export function PostCard({
                   ? "border-yellow-400 shadow-[0_0_0_1px_rgba(240,192,32,0.35),0_8px_20px_-12px_rgba(240,192,32,0.6)]"
                   : "border-b2b-purple/10"
               }`
-            : // An ordinary, inline post: no box of its own — no card
-              // background either, so it sits directly on the page like the
-              // rest of the feed, not as a white rectangle on a beige page.
-              // Media runs edge to edge and a thin bottom border is what
-              // separates it from the next post, Instagram-style, rather
-              // than every post being its own bordered card. A PB still
-              // gets picked out, just as a gold divider instead of a
+            : // An ordinary, inline post: no rounded box of its own, but it
+              // still sits on the same white content surface as the rest of
+              // the feed (not the beige page chrome) — a clear, visible
+              // divider plus a bit of bottom breathing room is what marks
+              // where one post ends and the next begins, Instagram-style,
+              // rather than every post being its own bordered card. A PB
+              // still gets picked out, just as a gold divider instead of a
               // glowing box (there's no box left to glow).
-              `border-b ${isPb ? "border-yellow-400" : "border-b2b-purple/10"}`
+              `bg-b2b-bg border-b-2 pb-3 ${isPb ? "border-yellow-400" : "border-b2b-purple/20"}`
         } ${popped ? "max-h-[85vh] overflow-y-auto shadow-2xl" : post.sharedBy ? "mx-4 my-3" : ""}`}
       >
       {/* A shared post looks like an ordinary post from whoever shared it —
@@ -1295,7 +1295,7 @@ export function PostCard({
             >
               <LikeIcon className="h-5 w-5" filled={liked} />
             </button>
-            {likeCount > 0 && (
+            {(post.sharedBy || popped) && likeCount > 0 && (
               <Link href={`/posts/${post.id}/likes`} className="font-medium text-gray-600 hover:underline">
                 {likeCount}
               </Link>
@@ -1353,8 +1353,16 @@ export function PostCard({
         </button>
       </div>
 
+      {!post.sharedBy && !popped && likeCount > 0 && (
+        <div className="mt-2 px-3">
+          <Link href={`/posts/${post.id}/likes`} className="text-sm font-semibold text-b2b-ink hover:underline">
+            {likeCount} {likeCount === 1 ? "like" : "likes"}
+          </Link>
+        </div>
+      )}
+
       {!post.sharedBy && !popped && (contentText || post.linkedWorkout?.description) && (
-        <div className="mt-2 px-3 text-b2b-ink">
+        <div className="mt-1 px-3 text-b2b-ink">
           {contentText && (
             <p className="whitespace-pre-wrap break-words">
               <MentionText text={contentText} />
