@@ -169,7 +169,7 @@ export function PersonalInfoForm({ initial, gymOptions }: { initial: Initial; gy
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-5">
       {cropSource && (
-        <AvatarCropper imageSrc={cropSource} onCancel={handleCropCancel} onCropped={handleCropped} />
+        <AvatarCropper imageSrc={cropSource} onCancel={handleCropCancel} onCropped={handleCropped} enableFilters />
       )}
 
       {error && <p className="rounded bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
@@ -250,7 +250,7 @@ export function PersonalInfoForm({ initial, gymOptions }: { initial: Initial; gy
 
       {isAthlete && (
         <div className="grid grid-cols-2 gap-4">
-          <div>
+          <div className="min-w-0">
             <label htmlFor="dateOfBirth" className="block text-sm font-medium">
               Date of birth
             </label>
@@ -273,7 +273,7 @@ export function PersonalInfoForm({ initial, gymOptions }: { initial: Initial; gy
             </label>
           </div>
 
-          <div>
+          <div className="min-w-0">
             <label htmlFor="gender" className="block text-sm font-medium">
               Gender
             </label>
