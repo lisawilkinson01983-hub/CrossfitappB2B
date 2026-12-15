@@ -1362,7 +1362,7 @@ export function PostCard({
       )}
 
       {!post.sharedBy && !popped && (contentText || post.linkedWorkout?.description) && (
-        <div className="mt-1 px-3 text-b2b-ink">
+        <div className="mt-1 px-3 text-sm text-b2b-ink">
           {contentText && (
             <p className="whitespace-pre-wrap break-words">
               <MentionText text={contentText} />

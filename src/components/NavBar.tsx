@@ -17,6 +17,7 @@ export async function NavBar({
   title,
   action,
   back,
+  surface = "page",
 }: {
   title?: string;
   action?: ReactNode;
@@ -25,6 +26,12 @@ export async function NavBar({
   // this instead — `label` is the link's accessible name, same text that
   // BackLink's children used to supply.
   back?: { href: string; label: string };
+  // The sticky bar's own background has to match whatever's directly
+  // beneath it on this page, or scrolling content shows a seam where they
+  // meet. Every page but the feed sits on the page chrome's own beige
+  // (the default, "page"); the feed opts into the plain content surface
+  // ("bg") since it's gone all-white instead.
+  surface?: "page" | "bg";
 } = {}) {
   const session = await getServerSession(authOptions);
 
@@ -63,7 +70,9 @@ export async function NavBar({
           same clearance again, so the negative margin here cancels
           <body>'s padding right back out before re-adding it as this
           element's own padding — net zero at rest, correct once stuck. */}
-      <div className="sticky top-0 z-20 -mx-4 -mt-[env(safe-area-inset-top)] bg-b2b-page px-4 pt-[env(safe-area-inset-top)]">
+      <div
+        className={`sticky top-0 z-20 -mx-4 -mt-[env(safe-area-inset-top)] px-4 pt-[env(safe-area-inset-top)] ${surface === "bg" ? "bg-b2b-bg" : "bg-b2b-page"}`}
+      >
         <nav className="flex items-center justify-between gap-3 pb-3">
           <Logo size="xs" href="/feed" />
           <div className="flex items-center gap-4">

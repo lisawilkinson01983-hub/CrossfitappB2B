@@ -88,8 +88,11 @@ export default async function FeedPage({
     // No horizontal padding here — ordinary posts in FeedPostList run their
     // media edge to edge, full device width. Everything else that still
     // wants a gutter (the tour card, nav, stories, composer) gets its own
-    // px-4 wrapper below instead of inheriting one from `main`.
-    <main className="mx-auto max-w-2xl pt-8 pb-28">
+    // px-4 wrapper below instead of inheriting one from `main`. bg-b2b-bg
+    // (not the page's own beige bg-b2b-page) so the feed reads as one
+    // continuous white surface, gold/charcoal brand accents standing out
+    // against it, rather than a beige backdrop behind white post cards.
+    <main className="mx-auto max-w-2xl bg-b2b-bg pt-8 pb-28">
       <div className="px-4">
         {!currentUser?.hasSeenFeedTour && (
           <SectionOnboarding
@@ -103,7 +106,7 @@ export default async function FeedPage({
             ]}
           />
         )}
-        <NavBar />
+        <NavBar surface="bg" />
         <ResultsPrompt />
 
         <div className="mt-4">
