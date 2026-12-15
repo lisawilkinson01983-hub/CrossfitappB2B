@@ -239,12 +239,14 @@ function PostComposerModal({ onClose, canPostWorkout }: { onClose: () => void; c
   }
 
   const hasContent = contentText.trim().length > 0 || attachments.length > 0 || !!stagedGifUrl;
-  // A video post is a single clip, not a carousel slot — once one's
-  // attached, adding more only invites a confusing mixed video+photo
-  // carousel, so the "add another" affordances (menu item + thumbnail
-  // tile) step aside instead of sitting there unused.
   const hasVideo = attachments.some((att) => att.kind === "video");
-  const canAddMore = attachments.length < MAX_ATTACHMENTS && !hasVideo;
+  const canAddMore = attachments.length < MAX_ATTACHMENTS;
+  // The dashed thumbnail tile sits right next to the media itself, which
+  // reads as a second, redundant "add more" control once there's already a
+  // video there (the "+" below the text box already covers it) — so only
+  // that tile steps aside next to a video, not the ability to add more
+  // media altogether.
+  const showAddTile = canAddMore && !hasVideo;
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -469,11 +471,11 @@ function PostComposerModal({ onClose, canPostWorkout }: { onClose: () => void; c
                     </button>
                   </div>
                 ))}
-                {canAddMore && (
+                {showAddTile && (
                   <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
-                    aria-label="Add another photo"
+                    aria-label="Add another photo or video"
                     className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg border border-dashed border-b2b-purple/30 text-lg text-b2b-ink/40 hover:border-b2b-pink hover:text-b2b-pink"
                   >
                     +
