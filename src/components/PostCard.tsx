@@ -800,7 +800,7 @@ export function PostCard({
         ref={containerRef}
         id={`post-${post.feedItemId}`}
         className={`${
-          popped || post.sharedBy
+          popped
             ? `bg-b2b-card rounded-xl border p-4 ${
                 isPb
                   ? "border-yellow-400 shadow-[0_0_0_1px_rgba(240,192,32,0.35),0_8px_20px_-12px_rgba(240,192,32,0.6)]"
@@ -815,16 +815,20 @@ export function PostCard({
               // still gets picked out, just as a gold divider instead of a
               // glowing box (there's no box left to glow).
               `bg-b2b-bg border-b-2 pb-3 ${isPb ? "border-yellow-400" : "border-b2b-purple/20"}`
-        } ${popped ? "max-h-[85vh] overflow-y-auto shadow-2xl" : post.sharedBy ? "mx-4 my-3" : ""}`}
+        } ${popped ? "max-h-[85vh] overflow-y-auto shadow-2xl" : ""}`}
       >
       {/* A shared post looks like an ordinary post from whoever shared it —
-          their photo/name up top, their message as the body — with the
-          original embedded below in its own mini card, same as Facebook's
-          share style rather than Twitter's retweet-banner style. Reshares
-          keep today's fully-boxed treatment throughout (see `post.sharedBy`
-          below) — it's a distinct "quoting" pattern, not an ordinary post,
-          so it's out of scope for the edge-to-edge redesign. */}
-      <div className={`flex items-start justify-between gap-3 ${post.sharedBy || popped ? "" : "px-3 pt-3"}`}>
+          their photo/name up top, their message as the body — flush and
+          edge-to-edge same as any other post, exactly like Georgia sharing
+          your post should look. The original is embedded below their
+          message, set off with a left accent bar + indent (not a full box)
+          rather than Facebook's card-in-a-card, so it still reads as
+          "quoted" without going back to a bordered box. The
+          notification-popped floating view (see `popped` below) keeps
+          today's fully-boxed treatment throughout regardless of sharedBy —
+          a flush, borderless post floating alone over a backdrop would look
+          visually incomplete there. */}
+      <div className={`flex items-start justify-between gap-3 ${popped ? "" : "px-3 pt-3"}`}>
         {!post.sharedBy && post.linkedResult?.team ? (
           <div className="flex min-w-0 flex-1 items-center gap-2.5">
             <div className="flex shrink-0">
@@ -848,7 +852,7 @@ export function PostCard({
             <Avatar
               photo={headerUser.photo}
               name={headerUser.name}
-              size={post.sharedBy || popped ? 40 : 32}
+              size={popped ? 40 : 32}
               showSingleBadge={showsSingleBadge(headerUser)}
               verified={headerUser.verified}
               status={headerUser.status}
@@ -927,12 +931,22 @@ export function PostCard({
         />
       )}
       {post.sharedBy && !editingShareMessage && shareMessage && (
-        <p className="mt-2 whitespace-pre-wrap break-words text-b2b-ink">
+        <p
+          className={`whitespace-pre-wrap break-words text-b2b-ink ${popped ? "mt-2" : "mt-1 px-3 text-sm"}`}
+        >
           <MentionText text={shareMessage} />
         </p>
       )}
 
-      <div className={post.sharedBy ? "mt-3 rounded-lg border border-b2b-purple/10 bg-b2b-bg p-3" : ""}>
+      <div
+        className={
+          post.sharedBy
+            ? popped
+              ? "mt-3 rounded-lg border border-b2b-purple/10 bg-b2b-bg p-3"
+              : "mt-3 mx-3 border-l-[3px] border-b2b-pink/60 pl-3"
+            : ""
+        }
+      >
         {post.sharedBy && (
           <div className="mb-2 flex items-start justify-between gap-2">
             <Link href={`/profile/${post.author.id}`} className="flex min-w-0 flex-1 items-center gap-2">
@@ -1282,7 +1296,7 @@ export function PostCard({
       </div>
 
       <div
-        className={`mt-3 flex items-center justify-between border-t border-gray-100 pt-3 text-sm ${post.sharedBy || popped ? "" : "px-3"}`}
+        className={`mt-3 flex items-center justify-between border-t border-gray-100 pt-3 text-sm ${popped ? "" : "px-3"}`}
       >
         <div className="flex items-center gap-4">
           <span className="flex items-center gap-1">
@@ -1295,7 +1309,7 @@ export function PostCard({
             >
               <LikeIcon className="h-5 w-5" filled={liked} />
             </button>
-            {(post.sharedBy || popped) && likeCount > 0 && (
+            {popped && likeCount > 0 && (
               <Link href={`/posts/${post.id}/likes`} className="font-medium text-gray-600 hover:underline">
                 {likeCount}
               </Link>
@@ -1353,7 +1367,7 @@ export function PostCard({
         </button>
       </div>
 
-      {!post.sharedBy && !popped && likeCount > 0 && (
+      {!popped && likeCount > 0 && (
         <div className="mt-2 px-3">
           <Link href={`/posts/${post.id}/likes`} className="text-sm font-semibold text-b2b-ink hover:underline">
             {likeCount} {likeCount === 1 ? "like" : "likes"}
@@ -1375,14 +1389,14 @@ export function PostCard({
       )}
 
       {postReactions.length > 0 && (
-        <div className={`mt-3 ${post.sharedBy || popped ? "" : "px-3"}`}>
+        <div className={`mt-3 ${popped ? "" : "px-3"}`}>
           <ReactionBar reactions={postReactions} onToggle={togglePostReaction} />
         </div>
       )}
 
       {showComments && (
         <div
-          className={`mt-3 flex flex-col gap-3 border-t border-gray-100 pt-3 ${post.sharedBy || popped ? "" : "px-3 pb-3"}`}
+          className={`mt-3 flex flex-col gap-3 border-t border-gray-100 pt-3 ${popped ? "" : "px-3 pb-3"}`}
         >
           {topLevelComments.map((c) => renderComment(c, 0))}
           <ComposerBar placeholder="Add a comment..." onClick={() => setCommentComposerOpen(true)} />
