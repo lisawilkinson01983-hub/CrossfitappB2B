@@ -12,24 +12,35 @@ function MediaItem({
   item,
   roundedClassName,
   heightClassName,
+  onDoubleTap,
 }: {
   item: PostMediaItem;
   roundedClassName: string;
   heightClassName: string;
+  onDoubleTap?: () => void;
 }) {
   return item.kind === "VIDEO" ? (
-    <AutoplayVideo src={item.url} poster={item.thumbnail} className={roundedClassName} />
+    <AutoplayVideo src={item.url} poster={item.thumbnail} className={roundedClassName} onDoubleTap={onDoubleTap} />
   ) : (
     <ExpandableImage
       src={item.url}
       alt="Post photo"
       className={`w-full object-cover ${heightClassName} ${roundedClassName}`}
+      onDoubleTap={onDoubleTap}
     />
   );
 }
 
 /** A post's photo(s)/video(s) — a single item renders plainly, more than one becomes a swipeable carousel with dot indicators. */
-export function PostMediaCarousel({ items, flush = false }: { items: PostMediaItem[]; flush?: boolean }) {
+export function PostMediaCarousel({
+  items,
+  flush = false,
+  onDoubleTap,
+}: {
+  items: PostMediaItem[];
+  flush?: boolean;
+  onDoubleTap?: () => void;
+}) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
 
@@ -38,7 +49,14 @@ export function PostMediaCarousel({ items, flush = false }: { items: PostMediaIt
   const roundedClassName = flush ? "" : "rounded";
 
   if (items.length === 1) {
-    return <MediaItem item={items[0]} roundedClassName={flush ? "" : "mt-3 rounded"} heightClassName="max-h-96" />;
+    return (
+      <MediaItem
+        item={items[0]}
+        roundedClassName={flush ? "" : "mt-3 rounded"}
+        heightClassName="max-h-96"
+        onDoubleTap={onDoubleTap}
+      />
+    );
   }
 
   function handleScroll() {
@@ -56,7 +74,7 @@ export function PostMediaCarousel({ items, flush = false }: { items: PostMediaIt
       >
         {items.map((item) => (
           <div key={item.id} className="w-full shrink-0 snap-center">
-            <MediaItem item={item} roundedClassName="" heightClassName="max-h-96" />
+            <MediaItem item={item} roundedClassName="" heightClassName="max-h-96" onDoubleTap={onDoubleTap} />
           </div>
         ))}
       </div>

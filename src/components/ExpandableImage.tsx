@@ -1,19 +1,25 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import { useDoubleTap } from "@/lib/useDoubleTap";
+import { DoubleTapHeart } from "@/components/DoubleTapHeart";
 
-/** An <Image> that opens full-screen on tap, for feed post photos. */
+/** An <Image> that opens full-screen on tap, for feed post photos. Double-tap likes the post instead, Instagram-style. */
 export function ExpandableImage({
   src,
   alt,
   className,
+  onDoubleTap,
 }: {
   src: string;
   alt: string;
   className?: string;
+  onDoubleTap?: () => void;
 }) {
   const [open, setOpen] = useState(false);
+  const [showHeart, setShowHeart] = useState(false);
+  const heartTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -24,15 +30,33 @@ export function ExpandableImage({
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
+  useEffect(() => () => {
+    if (heartTimer.current) clearTimeout(heartTimer.current);
+  }, []);
+
+  function handleDoubleTap() {
+    onDoubleTap?.();
+    setShowHeart(false);
+    // Force a restart even if double-tapped again before the animation ends.
+    requestAnimationFrame(() => {
+      setShowHeart(true);
+      if (heartTimer.current) clearTimeout(heartTimer.current);
+      heartTimer.current = setTimeout(() => setShowHeart(false), 700);
+    });
+  }
+
+  const handleClick = useDoubleTap(handleDoubleTap, () => setOpen(true));
+
   return (
     <>
       <button
         type="button"
-        onClick={() => setOpen(true)}
+        onClick={onDoubleTap ? handleClick : () => setOpen(true)}
         aria-label="View photo"
-        className="block w-full cursor-pointer"
+        className="relative block w-full cursor-pointer"
       >
         <Image src={src} alt={alt} width={500} height={500} className={className} />
+        <DoubleTapHeart show={showHeart} />
       </button>
 
       {open && (

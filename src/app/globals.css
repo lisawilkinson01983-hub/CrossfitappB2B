@@ -109,3 +109,27 @@ h3 {
   font-family: var(--font-display);
   letter-spacing: 0.02em;
 }
+
+/* The big heart flashed over media on a double-tap-to-like (see
+   DoubleTapHeart) — pops in past full size, then settles and fades. */
+@keyframes doubletap-heart {
+  0% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  15% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+  30% {
+    transform: scale(1);
+  }
+  75% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}

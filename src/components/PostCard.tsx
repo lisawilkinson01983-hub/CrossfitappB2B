@@ -17,6 +17,8 @@ import { LevelTags } from "@/components/LevelTags";
 import { ExpandableImage } from "@/components/ExpandableImage";
 import { PostMediaCarousel } from "@/components/PostMediaCarousel";
 import { AutoplayVideo } from "@/components/AutoplayVideo";
+import { DoubleTapHeart } from "@/components/DoubleTapHeart";
+import { useDoubleTap } from "@/lib/useDoubleTap";
 import { MentionText } from "@/components/MentionText";
 import { MentionTextarea } from "@/components/MentionTextarea";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
@@ -196,6 +198,11 @@ export function PostCard({
   const [liked, setLiked] = useState(post.likedByMe);
   const [likeCount, setLikeCount] = useState(post.likeCount);
   const [likeBusy, setLikeBusy] = useState(false);
+  const [showGifHeart, setShowGifHeart] = useState(false);
+  const gifHeartTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => {
+    if (gifHeartTimer.current) clearTimeout(gifHeartTimer.current);
+  }, []);
 
   const [postReactions, setPostReactions] = useState(post.reactions);
   const [postReactionPickerOpen, setPostReactionPickerOpen] = useState(false);
@@ -282,6 +289,25 @@ export function PostCard({
       setLikeCount(body.count);
     }
   }
+
+  // Double-tapping media only ever likes, same as Instagram — never
+  // unlikes an already-liked post, so repeat double-taps just replay the
+  // heart animation for feedback without touching the like itself.
+  function likeFromDoubleTap() {
+    if (!liked) toggleLike();
+  }
+
+  function handleGifDoubleTap() {
+    likeFromDoubleTap();
+    setShowGifHeart(false);
+    requestAnimationFrame(() => {
+      setShowGifHeart(true);
+      if (gifHeartTimer.current) clearTimeout(gifHeartTimer.current);
+      gifHeartTimer.current = setTimeout(() => setShowGifHeart(false), 700);
+    });
+  }
+
+  const handleGifClick = useDoubleTap(handleGifDoubleTap);
 
   async function togglePostReaction(emoji: string) {
     const res = await fetch(`/api/posts/${post.id}/react`, {
@@ -1281,26 +1307,32 @@ export function PostCard({
         )}
 
         {post.gifUrl && (
-          // eslint-disable-next-line @next/next/no-img-element -- external, unsized GIF from Tenor
-          <img
-            src={post.gifUrl}
-            alt=""
-            className={
-              post.sharedBy || popped
-                ? "mt-2 max-h-72 w-full rounded object-cover"
-                : "mt-3 max-h-96 w-full object-cover"
-            }
-          />
+          <div className={`relative ${post.sharedBy || popped ? "mt-2" : "mt-3"}`} onClick={handleGifClick}>
+            {/* eslint-disable-next-line @next/next/no-img-element -- external, unsized GIF from Tenor */}
+            <img
+              src={post.gifUrl}
+              alt=""
+              className={
+                post.sharedBy || popped ? "max-h-72 w-full rounded object-cover" : "max-h-96 w-full object-cover"
+              }
+            />
+            <DoubleTapHeart show={showGifHeart} />
+          </div>
         )}
 
         {post.media.length > 0 ? (
-          <PostMediaCarousel items={post.media} flush={!post.sharedBy && !popped} />
+          <PostMediaCarousel
+            items={post.media}
+            flush={!post.sharedBy && !popped}
+            onDoubleTap={likeFromDoubleTap}
+          />
         ) : (
           <>
             {post.photo && (
               <ExpandableImage
                 src={post.photo}
                 alt="Post photo"
+                onDoubleTap={likeFromDoubleTap}
                 // A share-card is baked at its own square aspect (see
                 // Post.isShareCard, and FeedPostA/FeedPostC in
                 // shareCards/templates.tsx) — a dedicated feed-shaped
@@ -1323,6 +1355,7 @@ export function PostCard({
               <AutoplayVideo
                 src={post.video}
                 poster={post.videoThumbnail}
+                onDoubleTap={likeFromDoubleTap}
                 // Width-driven, not height-driven: a vertical phone video
                 // previously got capped by height first, leaving it narrow
                 // with empty space either side in a wide feed card. Capping

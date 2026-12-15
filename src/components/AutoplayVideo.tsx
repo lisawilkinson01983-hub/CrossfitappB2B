@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { useDoubleTap } from "@/lib/useDoubleTap";
+import { DoubleTapHeart } from "@/components/DoubleTapHeart";
 
 /**
  * An inline, muted-autoplay video for the feed — starts playing itself
@@ -8,8 +10,9 @@ import { useEffect, useRef, useState, type MouseEvent } from "react";
  * isn't, the same convention Instagram/TikTok trained everyone on. No
  * native player chrome (no scrubber, timestamp, or fullscreen button) —
  * just a small mute toggle, since autoplaying video has to start muted
- * everywhere regardless of platform, and a tap on the clip itself
- * pauses/resumes it like any reels-style feed.
+ * everywhere regardless of platform, and a single tap on the clip itself
+ * pauses/resumes it like any reels-style feed, while a double-tap likes
+ * the post instead (see useDoubleTap for how the two are told apart).
  *
  * Respects prefers-reduced-motion: nothing here autoplays for someone who's
  * asked for less motion — it sits on its poster frame with a plain
@@ -20,10 +23,12 @@ export function AutoplayVideo({
   src,
   poster,
   className = "",
+  onDoubleTap,
 }: {
   src: string;
   poster?: string | null;
   className?: string;
+  onDoubleTap?: () => void;
 }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -35,6 +40,12 @@ export function AutoplayVideo({
   const [muted, setMuted] = useState(true);
   const [playing, setPlaying] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [showHeart, setShowHeart] = useState(false);
+  const heartTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => () => {
+    if (heartTimer.current) clearTimeout(heartTimer.current);
+  }, []);
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -93,8 +104,20 @@ export function AutoplayVideo({
     }
   }
 
+  function handleDoubleTap() {
+    onDoubleTap?.();
+    setShowHeart(false);
+    requestAnimationFrame(() => {
+      setShowHeart(true);
+      if (heartTimer.current) clearTimeout(heartTimer.current);
+      heartTimer.current = setTimeout(() => setShowHeart(false), 700);
+    });
+  }
+
+  const handleClick = useDoubleTap(handleDoubleTap, handleTap);
+
   return (
-    <div ref={wrapRef} className={`relative bg-black ${className}`} onClick={handleTap}>
+    <div ref={wrapRef} className={`relative bg-black ${className}`} onClick={onDoubleTap ? handleClick : handleTap}>
       <video
         ref={videoRef}
         src={src}
@@ -107,6 +130,7 @@ export function AutoplayVideo({
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
       />
+      <DoubleTapHeart show={showHeart} />
       {!playing && (
         <div className={`pointer-events-none absolute inset-0 flex items-center justify-center ${reducedMotion ? "bg-black/20" : "bg-black/10"}`}>
           <span className={`flex items-center justify-center rounded-full bg-black/50 text-white ${reducedMotion ? "h-14 w-14" : "h-12 w-12"}`}>
