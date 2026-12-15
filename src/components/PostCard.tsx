@@ -998,6 +998,18 @@ export function PostCard({
           </div>
         )}
 
+        {/* Caption comes before any media/linked content for an ordinary
+            post — text first, same as a workout post's own comments/notes
+            (see below), rather than Instagram's media-then-caption order.
+            A linked workout shows its own caption inside its own block
+            instead (between the description toggle and the score), so it
+            isn't duplicated here. */}
+        {!post.linkedWorkout && !editingPost && !post.sharedBy && !popped && contentText && (
+          <p className="mt-1 px-3 text-sm text-b2b-ink whitespace-pre-wrap break-words">
+            <MentionText text={contentText} />
+          </p>
+        )}
+
         {post.linkedWorkout && (
           <div className={post.sharedBy ? "" : popped ? "mt-3" : "mt-3 px-3"}>
             {/* The rendered share-card image already shows the WOD name,
@@ -1007,9 +1019,10 @@ export function PostCard({
                 the description, which the image deliberately leaves out to
                 stay a reasonable size. An ordinary (non-shared) post drops
                 the stat block's own nested box too — it sits directly in
-                the post's flow instead of a card-inside-a-card, and its
-                description moves down to the caption position below the
-                action row (see the caption block further down). */}
+                the post's flow instead of a card-inside-a-card. Reading
+                order for an ordinary post is title → description → the
+                post's own comments/notes → the score (the "result"),
+                rather than Instagram's media-first order. */}
             {!post.isShareCard && (
               <div
                 className={
@@ -1039,6 +1052,16 @@ export function PostCard({
                     </span>
                   </div>
                 </div>
+
+                {!editingPost && !post.sharedBy && !popped && post.linkedWorkout.description && (
+                  <WorkoutDescriptionToggle description={post.linkedWorkout.description} />
+                )}
+                {!editingPost && !post.sharedBy && !popped && contentText && (
+                  <p className="mt-2 whitespace-pre-wrap break-words text-sm text-b2b-ink">
+                    <MentionText text={contentText} />
+                  </p>
+                )}
+
                 {post.linkedWorkout.unit === "ROUNDS_REPS" ? (
                   <div className={`flex divide-x divide-b2b-purple/10 ${post.sharedBy || popped ? "mt-2.5" : "mt-2.5 border-t border-b2b-purple/10 pt-2.5"}`}>
                     <div className="flex-1 pr-4">
@@ -1059,6 +1082,14 @@ export function PostCard({
                   </div>
                 )}
               </div>
+            )}
+            {post.isShareCard && !editingPost && !post.sharedBy && !popped && post.linkedWorkout.description && (
+              <WorkoutDescriptionToggle description={post.linkedWorkout.description} />
+            )}
+            {post.isShareCard && !editingPost && !post.sharedBy && !popped && contentText && (
+              <p className="mt-2 whitespace-pre-wrap break-words text-sm text-b2b-ink">
+                <MentionText text={contentText} />
+              </p>
             )}
             {(post.sharedBy || popped) && post.linkedWorkout.description && (
               <WorkoutDescriptionToggle description={post.linkedWorkout.description} />
@@ -1372,19 +1403,6 @@ export function PostCard({
           <Link href={`/posts/${post.id}/likes`} className="text-sm font-semibold text-b2b-ink hover:underline">
             {likeCount} {likeCount === 1 ? "like" : "likes"}
           </Link>
-        </div>
-      )}
-
-      {!post.sharedBy && !popped && (contentText || post.linkedWorkout?.description) && (
-        <div className="mt-1 px-3 text-sm text-b2b-ink">
-          {contentText && (
-            <p className="whitespace-pre-wrap break-words">
-              <MentionText text={contentText} />
-            </p>
-          )}
-          {post.linkedWorkout?.description && (
-            <WorkoutDescriptionToggle description={post.linkedWorkout.description} />
-          )}
         </div>
       )}
 
