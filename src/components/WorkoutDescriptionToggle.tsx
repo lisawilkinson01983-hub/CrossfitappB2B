@@ -14,7 +14,7 @@ export function WorkoutDescriptionToggle({ description }: { description: string 
       >
         {show ? "Hide workout description" : "Show workout description"}
       </button>
-      {show && <p className="mt-1 text-sm italic text-gray-600">{description}</p>}
+      {show && <p className="mt-1 whitespace-pre-wrap break-words text-sm italic text-gray-600">{description}</p>}
     </div>
   );
 }
