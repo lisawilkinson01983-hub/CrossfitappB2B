@@ -1059,7 +1059,7 @@ export function PostCard({
             instead (between the description toggle and the score), so it
             isn't duplicated here. */}
         {!post.linkedWorkout && !editingPost && !post.sharedBy && !popped && contentText && (
-          <p className="mt-1 px-3 text-sm text-b2b-ink whitespace-pre-wrap break-words">
+          <p className="mb-2 mt-1 px-3 text-sm text-b2b-ink whitespace-pre-wrap break-words">
             <MentionText text={contentText} />
           </p>
         )}

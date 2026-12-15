@@ -106,6 +106,18 @@ function PostComposerModal({ onClose, canPostWorkout }: { onClose: () => void; c
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [attachments]);
 
+  // A video's extracted thumbnail (see readVideoInfo, in handleFilesChange)
+  // used as its preview's poster — without one, a freshly-picked local
+  // video's <video> sits on a blank frame until it buffers enough to
+  // decode one itself, which read as "broken" rather than "a video".
+  const [posterUrls, setPosterUrls] = useState<(string | null)[]>([]);
+  useEffect(() => {
+    const urls = attachments.map((att) => (att.thumbnail ? URL.createObjectURL(att.thumbnail) : null));
+    setPosterUrls(urls);
+    return () => urls.forEach((u) => u && URL.revokeObjectURL(u));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [attachments]);
+
   // The photo currently open in the crop/reposition step — index into
   // `attachments`, plus the object URL it should crop from (its current
   // file, so re-opening "Edit" refines whatever's already been cropped
@@ -227,6 +239,12 @@ function PostComposerModal({ onClose, canPostWorkout }: { onClose: () => void; c
   }
 
   const hasContent = contentText.trim().length > 0 || attachments.length > 0 || !!stagedGifUrl;
+  // A video post is a single clip, not a carousel slot — once one's
+  // attached, adding more only invites a confusing mixed video+photo
+  // carousel, so the "add another" affordances (menu item + thumbnail
+  // tile) step aside instead of sitting there unused.
+  const hasVideo = attachments.some((att) => att.kind === "video");
+  const canAddMore = attachments.length < MAX_ATTACHMENTS && !hasVideo;
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -323,7 +341,7 @@ function PostComposerModal({ onClose, canPostWorkout }: { onClose: () => void; c
                 ...(canPostWorkout
                   ? [{ key: "workout", label: "🏋️ Post workout", onClick: () => router.push("/workouts/new") }]
                   : []),
-                ...(attachments.length < MAX_ATTACHMENTS
+                ...(canAddMore
                   ? [{ key: "media", label: "📎 Upload media", onClick: () => fileInputRef.current?.click() }]
                   : []),
                 { key: "gif", label: "GIF", onClick: () => setGifPickerOpen(true) },
@@ -358,7 +376,12 @@ function PostComposerModal({ onClose, canPostWorkout }: { onClose: () => void; c
                   {attachments.map((att, i) => (
                     <div key={i} className="relative w-full shrink-0 snap-center">
                       {att.kind === "video" ? (
-                        <video src={previewUrls[i]} controls className="h-full w-full object-cover" />
+                        <video
+                          src={previewUrls[i]}
+                          poster={posterUrls[i] ?? undefined}
+                          controls
+                          className="h-full w-full object-cover"
+                        />
                       ) : (
                         // eslint-disable-next-line @next/next/no-img-element -- local object URL preview, not a servable path yet
                         <img src={previewUrls[i]} alt="" className="h-full w-full object-cover" />
@@ -422,7 +445,13 @@ function PostComposerModal({ onClose, canPostWorkout }: { onClose: () => void; c
                     }`}
                   >
                     {att.kind === "video" ? (
-                      <video src={previewUrls[i]} muted playsInline className="h-full w-full object-cover" />
+                      <video
+                        src={previewUrls[i]}
+                        poster={posterUrls[i] ?? undefined}
+                        muted
+                        playsInline
+                        className="h-full w-full object-cover"
+                      />
                     ) : (
                       // eslint-disable-next-line @next/next/no-img-element -- local object URL preview, not a servable path yet
                       <img src={previewUrls[i]} alt="" className="h-full w-full object-cover" />
@@ -440,11 +469,11 @@ function PostComposerModal({ onClose, canPostWorkout }: { onClose: () => void; c
                     </button>
                   </div>
                 ))}
-                {attachments.length < MAX_ATTACHMENTS && (
+                {canAddMore && (
                   <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
-                    aria-label="Add another photo or video"
+                    aria-label="Add another photo"
                     className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg border border-dashed border-b2b-purple/30 text-lg text-b2b-ink/40 hover:border-b2b-pink hover:text-b2b-pink"
                   >
                     +
