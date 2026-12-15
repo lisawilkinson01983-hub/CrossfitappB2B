@@ -10,6 +10,21 @@ import { PostCard, type PostCardData } from "@/components/PostCard";
 // single small conversation.
 const NEW_POSTS_POLL_MS = 20000;
 
+// A reshare's `createdAt` is the ORIGINAL post's creation time (see
+// toPostCardData — content, including its timestamp, always reflects the
+// original so engagement stays attached to one post everywhere), not when
+// it was reshared into this feed. For "what's actually new since I last
+// looked" that's the wrong clock: using it as the poll's "since" value made
+// the same already-visible reshare look newer-than-since forever, since its
+// real row (and thus the server's own ordering) is recent even though the
+// content's own createdAt is old — the "N new posts" banner kept coming
+// back for a reshare the viewer had already seen. `sharedBy.sharedAt` is
+// that share row's own createdAt (see toPostCardData) and matches what the
+// feed is actually sorted by, same as the timestamp shown in its header.
+function feedPositionTimestamp(post: PostCardData): Date {
+  return post.sharedBy ? new Date(post.sharedBy.sharedAt) : new Date(post.createdAt);
+}
+
 /** The API route returns dates as JSON strings — PostCard needs real Date objects (see formatEventDate/formatDateTime). */
 function reviveDates(post: PostCardData): PostCardData {
   return {
@@ -66,10 +81,10 @@ export function FeedPostList({
   // down and resubscribed every time `posts` changes. Falls back to the
   // epoch so an empty feed still polls for its very first post.
   const latestCreatedAtRef = useRef<string>(
-    posts[0] ? new Date(posts[0].createdAt).toISOString() : new Date(0).toISOString()
+    posts[0] ? feedPositionTimestamp(posts[0]).toISOString() : new Date(0).toISOString()
   );
   useEffect(() => {
-    latestCreatedAtRef.current = posts[0] ? new Date(posts[0].createdAt).toISOString() : new Date(0).toISOString();
+    latestCreatedAtRef.current = posts[0] ? feedPositionTimestamp(posts[0]).toISOString() : new Date(0).toISOString();
   }, [posts]);
 
   useEffect(() => {
