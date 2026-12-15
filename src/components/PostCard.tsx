@@ -1016,19 +1016,14 @@ export function PostCard({
                 score and intensity itself (see FeedPostA/FeedPostC in
                 shareCards/templates.tsx) — repeating all of that here would
                 just double it up, so a share-card post skips straight to
-                the description, which the image deliberately leaves out to
-                stay a reasonable size. An ordinary (non-shared) post drops
-                the stat block's own nested box too — it sits directly in
-                the post's flow instead of a card-inside-a-card. Reading
-                order for an ordinary post is title → description → the
-                post's own comments/notes → the score (the "result"),
-                rather than Instagram's media-first order. */}
-            {!post.isShareCard && (
-              <div
-                className={
-                  post.sharedBy || popped ? "rounded-xl border border-b2b-purple/10 bg-b2b-bg px-4 py-3" : ""
-                }
-              >
+                the description. Reshares and the notification-popped view
+                keep today's title+score bundled in one boxed card
+                (unchanged). An ordinary post instead folds the WOD name
+                right into the result itself — "Posted 4:12 for FRAN" —
+                Boxmate-style, rather than a separate title line sitting
+                above a big lonely number. */}
+            {!post.isShareCard && (post.sharedBy || popped) && (
+              <div className="rounded-xl border border-b2b-purple/10 bg-b2b-bg px-4 py-3">
                 <div className="flex items-center justify-between gap-3">
                   <p className="truncate text-xs font-semibold uppercase tracking-wide text-b2b-ink/40">
                     {post.linkedWorkout.wodName}
@@ -1053,17 +1048,8 @@ export function PostCard({
                   </div>
                 </div>
 
-                {!editingPost && !post.sharedBy && !popped && post.linkedWorkout.description && (
-                  <WorkoutDescriptionToggle description={post.linkedWorkout.description} />
-                )}
-                {!editingPost && !post.sharedBy && !popped && contentText && (
-                  <p className="mt-2 whitespace-pre-wrap break-words text-sm text-b2b-ink">
-                    <MentionText text={contentText} />
-                  </p>
-                )}
-
                 {post.linkedWorkout.unit === "ROUNDS_REPS" ? (
-                  <div className={`flex divide-x divide-b2b-purple/10 ${post.sharedBy || popped ? "mt-2.5" : "mt-2.5 border-t border-b2b-purple/10 pt-2.5"}`}>
+                  <div className="mt-2.5 flex divide-x divide-b2b-purple/10">
                     <div className="flex-1 pr-4">
                       <p className="text-[10px] font-semibold uppercase tracking-wide text-b2b-ink/40">Rounds</p>
                       <p className="font-display text-2xl leading-none text-b2b-ink">{post.linkedWorkout.rounds}</p>
@@ -1074,7 +1060,7 @@ export function PostCard({
                     </div>
                   </div>
                 ) : (
-                  <div className={post.sharedBy || popped ? "mt-2.5" : "mt-2.5 border-t border-b2b-purple/10 pt-2.5"}>
+                  <div className="mt-2.5">
                     <p className="text-[10px] font-semibold uppercase tracking-wide text-b2b-ink/40">
                       {WORKOUT_UNIT_LABELS[post.linkedWorkout.unit]}
                     </p>
@@ -1083,16 +1069,47 @@ export function PostCard({
                 )}
               </div>
             )}
-            {post.isShareCard && !editingPost && !post.sharedBy && !popped && post.linkedWorkout.description && (
+
+            {!post.isShareCard && !post.sharedBy && !popped && (
+              <div className="flex flex-wrap items-center gap-2">
+                <p className="text-sm text-b2b-ink">
+                  Posted{" "}
+                  <span className="font-display text-2xl text-b2b-pink-dark">
+                    {post.linkedWorkout.unit === "ROUNDS_REPS"
+                      ? `${post.linkedWorkout.rounds}+${post.linkedWorkout.reps}`
+                      : post.linkedWorkout.score}
+                  </span>{" "}
+                  for <span className="font-semibold uppercase tracking-wide">{post.linkedWorkout.wodName}</span>
+                </p>
+                <span
+                  className={`rounded-full px-2.5 py-1 text-xs font-semibold ${WORKOUT_INTENSITY_BADGE_CLASSES[post.linkedWorkout.intensity]}`}
+                >
+                  {WORKOUT_INTENSITY_LABELS[post.linkedWorkout.intensity]}
+                </span>
+                <Link
+                  href={`/workouts/new?${new URLSearchParams({
+                    wodName: post.linkedWorkout.wodName,
+                    description: post.linkedWorkout.description ?? "",
+                  })}`}
+                  aria-label="Log this WOD"
+                  title="Log this WOD"
+                  className="flex h-6 w-6 items-center justify-center rounded-full border border-b2b-pink/30 bg-b2b-pink/5 text-b2b-pink hover:bg-b2b-pink/15"
+                >
+                  <LogThisWodIcon className="h-3.5 w-3.5" />
+                </Link>
+              </div>
+            )}
+
+            {(post.sharedBy || popped) && post.linkedWorkout.description && (
               <WorkoutDescriptionToggle description={post.linkedWorkout.description} />
             )}
-            {post.isShareCard && !editingPost && !post.sharedBy && !popped && contentText && (
+            {!post.sharedBy && !popped && !editingPost && post.linkedWorkout.description && (
+              <WorkoutDescriptionToggle description={post.linkedWorkout.description} />
+            )}
+            {!post.sharedBy && !popped && !editingPost && contentText && (
               <p className="mt-2 whitespace-pre-wrap break-words text-sm text-b2b-ink">
                 <MentionText text={contentText} />
               </p>
-            )}
-            {(post.sharedBy || popped) && post.linkedWorkout.description && (
-              <WorkoutDescriptionToggle description={post.linkedWorkout.description} />
             )}
           </div>
         )}
