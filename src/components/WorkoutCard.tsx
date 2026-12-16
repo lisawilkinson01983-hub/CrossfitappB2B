@@ -61,7 +61,7 @@ export function WorkoutCard({
       </div>
 
       {workout.description && <WorkoutDescriptionToggle description={workout.description} />}
-      {workout.notes && <p className="mt-2 text-sm text-gray-700">{workout.notes}</p>}
+      {workout.notes && <p className="mt-2 text-sm text-b2b-ink/80">{workout.notes}</p>}
 
       {workout.partners && workout.partners.length > 0 && (
         <p className="mt-2 text-xs text-b2b-ink/50">
