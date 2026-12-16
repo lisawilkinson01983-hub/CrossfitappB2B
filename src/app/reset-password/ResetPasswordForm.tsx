@@ -63,7 +63,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
           onChange={(e) => setPassword(e.target.value)}
           className="mt-1 w-full rounded border border-gray-300 px-3 py-2 focus:border-b2b-pink focus:outline-none"
         />
-        <p className="mt-1 text-xs text-gray-500">At least 8 characters.</p>
+        <p className="mt-1 text-xs text-b2b-ink/50">At least 8 characters.</p>
       </div>
 
       <button

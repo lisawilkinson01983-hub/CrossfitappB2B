@@ -38,7 +38,7 @@ export function GymUpdateNudge({ suggestedGym }: { suggestedGym: string }) {
         <button
           type="button"
           onClick={() => setDismissed(true)}
-          className="text-xs text-gray-500 hover:underline"
+          className="text-xs text-b2b-ink/50 hover:underline"
         >
           Not now
         </button>

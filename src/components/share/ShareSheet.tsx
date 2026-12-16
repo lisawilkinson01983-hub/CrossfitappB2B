@@ -1402,7 +1402,7 @@ export function ShareSheet({ target, onClose }: { target: ShareTarget; onClose: 
               type="button"
               onClick={confirmTextEdit}
               disabled={editorBusy}
-              className="w-full rounded-full bg-white py-3 text-center text-sm font-semibold text-b2b-ink disabled:opacity-50"
+              className="w-full rounded-full bg-white py-3 text-center text-sm font-semibold text-gray-900 disabled:opacity-50"
             >
               {editorBusy ? "Saving..." : "Done"}
             </button>

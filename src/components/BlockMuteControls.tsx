@@ -45,7 +45,7 @@ export function BlockMuteControls({
         type="button"
         onClick={toggleMute}
         disabled={busy !== null}
-        className="text-gray-500 hover:underline disabled:opacity-50"
+        className="text-b2b-ink/50 hover:underline disabled:opacity-50"
       >
         {busy === "mute" ? "..." : muted ? "Unmute" : "Mute"}
       </button>

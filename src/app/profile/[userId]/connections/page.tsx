@@ -82,13 +82,13 @@ export default async function ConnectionsPage({
       <div className="mt-4 flex gap-4 border-b border-gray-200 text-sm font-medium">
         <Link
           href={`/profile/${userId}/connections?tab=followers`}
-          className={`pb-2 ${activeTab === "followers" ? "border-b-2 border-b2b-purple text-b2b-purple" : "text-gray-500"}`}
+          className={`pb-2 ${activeTab === "followers" ? "border-b-2 border-b2b-purple text-b2b-purple" : "text-b2b-ink/40"}`}
         >
           Followers
         </Link>
         <Link
           href={`/profile/${userId}/connections?tab=following`}
-          className={`pb-2 ${activeTab === "following" ? "border-b-2 border-b2b-purple text-b2b-purple" : "text-gray-500"}`}
+          className={`pb-2 ${activeTab === "following" ? "border-b-2 border-b2b-purple text-b2b-purple" : "text-b2b-ink/40"}`}
         >
           Following
         </Link>
@@ -120,7 +120,7 @@ export default async function ConnectionsPage({
       )}
 
       {rows.length === 0 ? (
-        <p className="mt-6 text-gray-500">{q ? `No ${activeTab} match "${q}".` : "No one here yet."}</p>
+        <p className="mt-6 text-b2b-ink/40">{q ? `No ${activeTab} match "${q}".` : "No one here yet."}</p>
       ) : (
         <div className="mt-6 flex flex-col gap-3">
           {rows.map((row) => {

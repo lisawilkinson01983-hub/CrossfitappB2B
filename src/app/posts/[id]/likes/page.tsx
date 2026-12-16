@@ -45,7 +45,7 @@ export default async function PostLikesPage({ params }: { params: Promise<{ id: 
       <NavBar title="Liked By" back={{ href: "/feed", label: "Back to feed" }} />
 
       {likers.length === 0 ? (
-        <p className="mt-4 text-gray-500">No one has liked this post yet.</p>
+        <p className="mt-4 text-b2b-ink/40">No one has liked this post yet.</p>
       ) : (
         <div className="mt-4 flex flex-col gap-3">
           {likers.map((user) => {

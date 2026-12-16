@@ -121,19 +121,19 @@ export default async function MyEventsPage({
       <div className="mt-4 flex gap-4 border-b border-gray-200 text-sm font-medium">
         <Link
           href="/events/mine?tab=upcoming"
-          className={`pb-2 ${tab === "upcoming" ? "border-b-2 border-b2b-purple text-b2b-purple" : "text-gray-500"}`}
+          className={`pb-2 ${tab === "upcoming" ? "border-b-2 border-b2b-purple text-b2b-purple" : "text-b2b-ink/40"}`}
         >
           Upcoming events
         </Link>
         <Link
           href="/events/mine?tab=past"
-          className={`pb-2 ${tab === "past" ? "border-b-2 border-b2b-purple text-b2b-purple" : "text-gray-500"}`}
+          className={`pb-2 ${tab === "past" ? "border-b-2 border-b2b-purple text-b2b-purple" : "text-b2b-ink/40"}`}
         >
           Past events
         </Link>
         <Link
           href="/events/mine?tab=teams"
-          className={`pb-2 ${tab === "teams" ? "border-b-2 border-b2b-purple text-b2b-purple" : "text-gray-500"}`}
+          className={`pb-2 ${tab === "teams" ? "border-b-2 border-b2b-purple text-b2b-purple" : "text-b2b-ink/40"}`}
         >
           My Teams
         </Link>

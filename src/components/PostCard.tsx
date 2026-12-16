@@ -1407,7 +1407,7 @@ export function PostCard({
       </div>
 
       <div
-        className={`mt-3 flex items-center justify-between border-t border-gray-100 pt-3 text-sm ${popped ? "" : "px-3"}`}
+        className={`mt-3 flex items-center justify-between border-t border-b2b-purple/10 pt-3 text-sm ${popped ? "" : "px-3"}`}
       >
         <div className="flex items-center gap-4">
           <span className="flex items-center gap-1">
@@ -1416,12 +1416,12 @@ export function PostCard({
               onClick={toggleLike}
               disabled={likeBusy}
               aria-label={liked ? "Unlike" : "Like"}
-              className={`flex items-center gap-1 font-medium disabled:opacity-50 ${liked ? "text-b2b-pink" : "text-gray-600 hover:text-b2b-pink"}`}
+              className={`flex items-center gap-1 font-medium disabled:opacity-50 ${liked ? "text-b2b-pink" : "text-b2b-ink/50 hover:text-b2b-pink"}`}
             >
               <LikeIcon className="h-5 w-5" filled={liked} />
             </button>
             {popped && likeCount > 0 && (
-              <Link href={`/posts/${post.id}/likes`} className="font-medium text-gray-600 hover:underline">
+              <Link href={`/posts/${post.id}/likes`} className="font-medium text-b2b-ink/50 hover:underline">
                 {likeCount}
               </Link>
             )}
@@ -1430,7 +1430,7 @@ export function PostCard({
             type="button"
             onClick={() => setShowComments((v) => !v)}
             aria-label="Comments"
-            className="flex items-center gap-1 font-medium text-gray-600 hover:text-b2b-pink"
+            className="flex items-center gap-1 font-medium text-b2b-ink/50 hover:text-b2b-pink"
           >
             <CommentIcon className="h-5 w-5" />
             {comments.length > 0 && comments.length}
@@ -1441,7 +1441,7 @@ export function PostCard({
               onClick={shared ? unshareNow : () => setShareSheetOpen(true)}
               disabled={shareBusy}
               aria-label={shared ? "Unshare" : "Share"}
-              className={`flex items-center gap-1 font-medium disabled:opacity-50 ${shared ? "text-b2b-pink" : "text-gray-600 hover:text-b2b-pink"}`}
+              className={`flex items-center gap-1 font-medium disabled:opacity-50 ${shared ? "text-b2b-pink" : "text-b2b-ink/50 hover:text-b2b-pink"}`}
             >
               <ShareIcon className="h-5 w-5" />
               {shareCount > 0 && shareCount}
@@ -1452,7 +1452,7 @@ export function PostCard({
               type="button"
               onClick={() => setPostReactionPickerOpen((v) => !v)}
               aria-label="React"
-              className="flex items-center gap-1 font-medium text-gray-600 hover:text-b2b-pink"
+              className="flex items-center gap-1 font-medium text-b2b-ink/50 hover:text-b2b-pink"
             >
               <SmileyIcon className="h-5 w-5" />
             </button>
@@ -1472,7 +1472,7 @@ export function PostCard({
           onClick={toggleSave}
           disabled={saveBusy}
           aria-label={saved ? "Unsave" : "Save"}
-          className={`disabled:opacity-50 ${saved ? "text-b2b-pink" : "text-gray-600 hover:text-b2b-pink"}`}
+          className={`disabled:opacity-50 ${saved ? "text-b2b-pink" : "text-b2b-ink/50 hover:text-b2b-pink"}`}
         >
           <SaveIcon className="h-5 w-5" filled={saved} />
         </button>
@@ -1494,7 +1494,7 @@ export function PostCard({
 
       {showComments && (
         <div
-          className={`mt-3 flex flex-col gap-3 border-t border-gray-100 pt-3 ${popped ? "" : "px-3 pb-3"}`}
+          className={`mt-3 flex flex-col gap-3 border-t border-b2b-purple/10 pt-3 ${popped ? "" : "px-3 pb-3"}`}
         >
           {topLevelComments.map((c) => renderComment(c, 0))}
           <ComposerBar placeholder="Add a comment..." onClick={() => setCommentComposerOpen(true)} />

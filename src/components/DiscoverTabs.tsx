@@ -23,7 +23,7 @@ export function DiscoverTabs({ active }: { active: DiscoverView }) {
         <Link
           key={tab.view}
           href={`/discover?view=${tab.view}`}
-          className={`pb-2 ${active === tab.view ? "border-b-2 border-b2b-pink text-b2b-pink" : "text-gray-500"}`}
+          className={`pb-2 ${active === tab.view ? "border-b-2 border-b2b-pink text-b2b-pink" : "text-b2b-ink/40"}`}
         >
           {tab.label}
         </Link>

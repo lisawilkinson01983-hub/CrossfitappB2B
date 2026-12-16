@@ -502,7 +502,7 @@ export const StoryEditor = forwardRef<StoryEditorHandle, { base: StoryBase; init
       )}
 
       {selected && (
-        <div className="flex flex-col gap-2 border-t border-white/10 bg-b2b-ink px-4 py-3">
+        <div className="flex flex-col gap-2 border-t border-white/10 bg-black px-4 py-3">
           <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
             <span className="shrink-0 text-[10px] uppercase tracking-wide text-white/50">Font</span>
             {STORY_FONTS.map((f) => (
@@ -511,7 +511,7 @@ export const StoryEditor = forwardRef<StoryEditorHandle, { base: StoryBase; init
                 type="button"
                 onClick={() => updateSelected({ fontKey: f.key })}
                 className={`shrink-0 rounded-full px-3 py-1.5 text-sm ${
-                  selected.fontKey === f.key ? "bg-white text-b2b-ink" : "bg-white/10 text-white hover:bg-white/20"
+                  selected.fontKey === f.key ? "bg-white text-gray-900" : "bg-white/10 text-white hover:bg-white/20"
                 }`}
                 style={{ fontFamily: `"${f.family}"`, fontWeight: f.cssWeight }}
               >
@@ -530,7 +530,7 @@ export const StoryEditor = forwardRef<StoryEditorHandle, { base: StoryBase; init
                   aria-label={`Align ${a}`}
                   aria-pressed={selected.align === a}
                   className={`flex h-7 w-7 items-center justify-center rounded-full ${
-                    selected.align === a ? "bg-white text-b2b-ink" : "bg-white/10 text-white hover:bg-white/20"
+                    selected.align === a ? "bg-white text-gray-900" : "bg-white/10 text-white hover:bg-white/20"
                   }`}
                 >
                   <AlignIcon align={a} />

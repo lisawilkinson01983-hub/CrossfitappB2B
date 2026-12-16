@@ -340,7 +340,7 @@ export function WorkoutForm({
                 type="button"
                 onClick={() => setSelectedDayKey(day.key)}
                 className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold ${
-                  day.key === selectedDay.key ? "bg-b2b-pink text-white" : "bg-white text-b2b-ink"
+                  day.key === selectedDay.key ? "bg-b2b-pink text-white" : "bg-b2b-card text-b2b-ink"
                 }`}
               >
                 {day.label}
@@ -349,12 +349,12 @@ export function WorkoutForm({
           </div>
 
           {selectedDay.wodName ? (
-            <p className="mt-2 rounded-lg bg-white px-3 py-2 text-sm text-b2b-ink/70">
+            <p className="mt-2 rounded-lg bg-b2b-card px-3 py-2 text-sm text-b2b-ink/70">
               <span className="font-medium text-b2b-ink">{selectedDay.wodName}</span>
               {selectedDay.description && ` — ${selectedDay.description}`}
             </p>
           ) : (
-            <p className="mt-2 rounded-lg bg-white px-3 py-2 text-sm italic text-b2b-ink/40">Nothing logged</p>
+            <p className="mt-2 rounded-lg bg-b2b-card px-3 py-2 text-sm italic text-b2b-ink/40">Nothing logged</p>
           )}
 
           <div className="mt-2 flex items-center gap-3">

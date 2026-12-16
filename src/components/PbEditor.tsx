@@ -82,11 +82,11 @@ export function PbEditor({ initial, onSaved }: { initial: PbEditorInitial; onSav
                 type="button"
                 onClick={() => removeDisplayedPb(field)}
                 aria-label={`Remove ${PB_LABELS[field]}`}
-                className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-gray-200 text-xs text-gray-600 hover:bg-gray-300"
+                className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-b2b-ink/10 text-xs text-b2b-ink/60 hover:bg-b2b-ink/20"
               >
                 ×
               </button>
-              <label htmlFor={`pb-${field}`} className="block text-xs text-gray-600">
+              <label htmlFor={`pb-${field}`} className="block text-xs text-b2b-ink/60">
                 {PB_LABELS[field]}
               </label>
               <input
@@ -124,7 +124,7 @@ export function PbEditor({ initial, onSaved }: { initial: PbEditorInitial; onSav
             if (available.length === 0) return null;
             return (
               <div key={category.label}>
-                <p className="text-xs font-semibold text-gray-500">{category.label}</p>
+                <p className="text-xs font-semibold text-b2b-ink/50">{category.label}</p>
                 <div className="mt-1 flex flex-col gap-2">
                   {available.map((field) => (
                     <div key={field} className="flex items-center gap-2">
