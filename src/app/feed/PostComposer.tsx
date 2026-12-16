@@ -6,9 +6,11 @@ import { MAX_VIDEO_SECONDS, MAX_PHOTO_BYTES, MAX_PHOTO_MB } from "@/lib/media";
 import { readVideoInfo } from "@/lib/readVideoInfo";
 import { MentionTextarea } from "@/components/MentionTextarea";
 import { Avatar } from "@/components/Avatar";
-import { AttachmentMenu } from "@/components/AttachmentMenu";
 import { AvatarCropper } from "@/components/AvatarCropper";
 import { EditIcon } from "@/components/EditIcon";
+import { CameraIcon } from "@/components/CameraIcon";
+import { BarbellIcon } from "@/components/BarbellIcon";
+import { LocationPinIcon } from "@/components/LocationPinIcon";
 import { GifPicker } from "@/components/GifPicker";
 import { useVisualViewportBox } from "@/lib/useVisualViewportBox";
 
@@ -45,12 +47,29 @@ export function PostComposer({
         <span className="min-w-0 flex-1 truncate">Share something with the community...</span>
       </button>
 
-      {open && <PostComposerModal onClose={() => setOpen(false)} canPostWorkout={canPostWorkout} />}
+      {open && (
+        <PostComposerModal
+          onClose={() => setOpen(false)}
+          canPostWorkout={canPostWorkout}
+          currentUserName={currentUserName}
+          currentUserPhoto={currentUserPhoto}
+        />
+      )}
     </>
   );
 }
 
-function PostComposerModal({ onClose, canPostWorkout }: { onClose: () => void; canPostWorkout: boolean }) {
+function PostComposerModal({
+  onClose,
+  canPostWorkout,
+  currentUserName,
+  currentUserPhoto,
+}: {
+  onClose: () => void;
+  canPostWorkout: boolean;
+  currentUserName: string;
+  currentUserPhoto: string | null;
+}) {
   const [contentText, setContentText] = useState("");
   const [attachments, setAttachments] = useState<Attachment[]>([]);
   // A GIF is staged like any other attachment — picking one just fills this
@@ -306,8 +325,7 @@ function PostComposerModal({ onClose, canPostWorkout }: { onClose: () => void; c
         className="flex max-h-full w-full max-w-lg flex-col overflow-y-auto rounded-xl bg-b2b-bg p-4 shadow-lg"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b border-b2b-purple/10 pb-3">
-          <p className="font-semibold text-b2b-ink">Create post</p>
+        <div className="flex items-center justify-between gap-3 border-b border-b2b-purple/10 pb-3">
           <button
             type="button"
             onClick={onClose}
@@ -316,41 +334,41 @@ function PostComposerModal({ onClose, canPostWorkout }: { onClose: () => void; c
           >
             ×
           </button>
+          <p className="font-semibold text-b2b-ink">Create post</p>
+          <button
+            type="submit"
+            form="post-composer-form"
+            disabled={submitting || !hasContent}
+            className="shrink-0 rounded-full bg-b2b-pink px-4 py-1.5 text-sm font-semibold text-white hover:bg-b2b-pink-dark disabled:opacity-50"
+          >
+            {submitting ? "Posting..." : "Post"}
+          </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="mt-3">
+        <div className="mt-3 flex items-center gap-2.5">
+          <Avatar photo={currentUserPhoto} name={currentUserName} size={40} />
+          <span className="font-medium text-b2b-ink">{currentUserName}</span>
+        </div>
+
+        <form id="post-composer-form" onSubmit={handleSubmit} className="mt-2">
           {error && <p className="mb-3 rounded bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
           <MentionTextarea
             rows={4}
             placeholder="Share something with the community... (type @ to tag someone)"
             value={contentText}
             onChange={setContentText}
-            className="w-full rounded border border-gray-300 px-3 py-2 focus:border-b2b-pink focus:outline-none"
+            className="w-full resize-none border-0 bg-transparent px-0 py-1 text-base text-b2b-ink focus:outline-none"
             autoFocus
           />
 
-          <div className="relative mt-3 flex items-center gap-2">
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept={MEDIA_ACCEPT}
-              multiple
-              onChange={handleFilesChange}
-              className="hidden"
-            />
-            <AttachmentMenu
-              items={[
-                ...(canPostWorkout
-                  ? [{ key: "workout", label: "🏋️ Post workout", onClick: () => router.push("/workouts/new") }]
-                  : []),
-                ...(canAddMore
-                  ? [{ key: "media", label: "📎 Upload media", onClick: () => fileInputRef.current?.click() }]
-                  : []),
-                { key: "gif", label: "GIF", onClick: () => setGifPickerOpen(true) },
-              ]}
-            />
-            {gifPickerOpen && <GifPicker onSelect={pickGif} onClose={() => setGifPickerOpen(false)} />}
-          </div>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept={MEDIA_ACCEPT}
+            multiple
+            onChange={handleFilesChange}
+            className="hidden"
+          />
 
           {stagedGifUrl && (
             <div className="relative mt-3 inline-block">
@@ -489,7 +507,10 @@ function PostComposerModal({ onClose, canPostWorkout }: { onClose: () => void; c
             <div className="relative mt-3">
               {taggedEvent ? (
                 <div className="flex items-center justify-between rounded-lg border border-b2b-pink/30 bg-b2b-pink/5 px-3 py-2">
-                  <span className="truncate text-sm font-medium text-b2b-pink-dark">📍 {taggedEvent.name}</span>
+                  <span className="flex min-w-0 items-center gap-1.5 truncate text-sm font-medium text-b2b-pink-dark">
+                    <LocationPinIcon className="h-4 w-4 shrink-0" />
+                    {taggedEvent.name}
+                  </span>
                   <button
                     type="button"
                     onClick={() => setEventPickerOpen(true)}
@@ -502,9 +523,10 @@ function PostComposerModal({ onClose, canPostWorkout }: { onClose: () => void; c
                 <button
                   type="button"
                   onClick={() => setEventPickerOpen(true)}
-                  className="rounded-full border border-b2b-purple/20 px-3 py-1.5 text-sm font-medium text-b2b-ink/60 hover:border-b2b-pink hover:text-b2b-pink"
+                  className="flex items-center gap-1.5 rounded-full border border-b2b-purple/20 px-3 py-1.5 text-sm font-medium text-b2b-ink/60 hover:border-b2b-pink hover:text-b2b-pink"
                 >
-                  📍 Tag an event
+                  <LocationPinIcon className="h-4 w-4" />
+                  Tag an event
                 </button>
               )}
               {taggedEvent && (
@@ -551,14 +573,39 @@ function PostComposerModal({ onClose, canPostWorkout }: { onClose: () => void; c
             </div>
           )}
 
-          <div className="mt-3 flex justify-end">
+          <div className="relative mt-3 flex gap-2.5 border-t border-b2b-purple/10 pt-3">
+            {gifPickerOpen && <GifPicker onSelect={pickGif} onClose={() => setGifPickerOpen(false)} />}
+            {canAddMore && (
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                aria-label="Photo/Video"
+                title="Photo/Video"
+                className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-b2b-purple/15 text-b2b-ink/70 hover:border-b2b-pink hover:text-b2b-pink"
+              >
+                <CameraIcon className="h-6 w-6" />
+              </button>
+            )}
             <button
-              type="submit"
-              disabled={submitting || !hasContent}
-              className="rounded bg-b2b-pink px-4 py-2 text-sm font-medium text-white hover:bg-b2b-pink-dark disabled:opacity-50"
+              type="button"
+              onClick={() => setGifPickerOpen(true)}
+              aria-label="GIF"
+              title="GIF"
+              className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-b2b-purple/15 text-b2b-ink/70 hover:border-b2b-pink hover:text-b2b-pink"
             >
-              {submitting ? "Posting..." : "Post"}
+              <span className="font-display text-xl leading-none">GIF</span>
             </button>
+            {canPostWorkout && (
+              <button
+                type="button"
+                onClick={() => router.push("/workouts/new")}
+                aria-label="Workout"
+                title="Workout"
+                className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-b2b-purple/15 text-b2b-ink/70 hover:border-b2b-pink hover:text-b2b-pink"
+              >
+                <BarbellIcon className="h-6 w-6" />
+              </button>
+            )}
           </div>
         </form>
       </div>
