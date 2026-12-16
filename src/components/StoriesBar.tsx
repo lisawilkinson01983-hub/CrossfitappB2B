@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Avatar } from "@/components/Avatar";
+import { CameraIcon } from "@/components/CameraIcon";
 import { StoryViewer } from "@/components/StoryViewer";
 import { StoryEditor, type StoryBase, type StoryEditorHandle, type StoryEditorOutput } from "@/components/StoryEditor";
 import { MAX_VIDEO_SECONDS, MAX_PHOTO_BYTES, MAX_PHOTO_MB } from "@/lib/media";
@@ -563,38 +564,52 @@ export function StoriesBar({
         </div>
       )}
 
+      {/* A full-screen "Add to story" sheet, not a small popup menu — same
+          entry-point shape as Instagram's own (header + close, then the
+          choices front and center), rather than a cramped stacked list.
+          We don't have a live camera feed or a readable photo-library grid
+          to show here (no getUserMedia/camera pipeline, and the browser
+          can't list someone's photos without them picking through the native
+          chooser anyway) — so "Photo or video" still hands off to that
+          native picker, same as before, just reached from this screen
+          instead of a tiny popup. */}
       {composerChoiceOpen && (
-        <div
-          className="fixed inset-0 z-[60] flex items-end justify-center bg-black/50 sm:items-center"
-          onClick={() => setComposerChoiceOpen(false)}
-        >
+        <div className="fixed inset-0 z-[60] flex flex-col bg-black">
           <div
-            className="w-full max-w-sm rounded-t-2xl bg-b2b-card p-2 shadow-lg sm:rounded-2xl"
-            onClick={(e) => e.stopPropagation()}
+            className="flex items-center justify-between px-4 pb-3"
+            style={{ paddingTop: "max(1rem, env(safe-area-inset-top))" }}
           >
+            <button
+              type="button"
+              onClick={() => setComposerChoiceOpen(false)}
+              aria-label="Close"
+              className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-xl text-white hover:bg-white/20"
+            >
+              ×
+            </button>
+            <p className="text-base font-semibold text-white">Add to story</p>
+            <div className="h-9 w-9" />
+          </div>
+
+          <div className="grid flex-1 grid-cols-2 content-center gap-4 px-6 pb-24">
             <button
               type="button"
               onClick={() => {
                 setComposerChoiceOpen(false);
                 fileInputRef.current?.click();
               }}
-              className="flex w-full items-center gap-2 rounded-lg px-4 py-3 text-left text-sm font-medium text-b2b-ink hover:bg-b2b-bg"
+              className="flex aspect-square flex-col items-center justify-center gap-3 border border-white/15 bg-white/5 text-white hover:bg-white/10"
             >
-              📷 Photo or video
+              <CameraIcon className="h-8 w-8" />
+              <span className="text-sm font-semibold">Photo or video</span>
             </button>
             <button
               type="button"
               onClick={openTextComposer}
-              className="flex w-full items-center gap-2 rounded-lg px-4 py-3 text-left text-sm font-medium text-b2b-ink hover:bg-b2b-bg"
+              className="flex aspect-square flex-col items-center justify-center gap-3 border border-white/15 bg-white/5 text-white hover:bg-white/10"
             >
-              🔤 Write something
-            </button>
-            <button
-              type="button"
-              onClick={() => setComposerChoiceOpen(false)}
-              className="w-full rounded-lg px-4 py-3 text-left text-sm text-b2b-ink/60 hover:bg-b2b-bg"
-            >
-              Cancel
+              <span className="font-display text-2xl leading-none">Aa</span>
+              <span className="text-sm font-semibold">Create</span>
             </button>
           </div>
         </div>
