@@ -518,7 +518,7 @@ export function EventNoticeCard({
   }
 
   return (
-    <div id={`notice-${notice.id}`} className="rounded-xl border border-b2b-purple/10 bg-b2b-card p-4">
+    <div id={`notice-${notice.id}`} className="border-b-2 border-b2b-purple/10 py-3">
       <div className="flex items-start justify-between gap-4">
         <Link href={`/profile/${notice.author.id}`} className="flex items-center gap-3">
           <Avatar photo={notice.author.photo} name={notice.author.name} size={40} />
@@ -619,7 +619,7 @@ export function EventNoticeCard({
         />
       )}
 
-      <div className="mt-2 flex items-center gap-4 border-t border-b2b-purple/10 pt-2 text-xs">
+      <div className="mt-2 flex items-center gap-4 text-xs">
         <button
           type="button"
           onClick={toggleLike}
