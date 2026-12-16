@@ -524,7 +524,7 @@ export function EventNoticeCard({
           <Avatar photo={notice.author.photo} name={notice.author.name} size={40} />
           <div>
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-              <span className="font-semibold hover:underline">{notice.author.name}</span>
+              <span className="text-sm font-semibold hover:underline">{notice.author.name}</span>
               {isAuthorParticipating && (
                 <span className="whitespace-nowrap rounded-full bg-b2b-purple/10 px-2 py-0.5 text-xs font-medium text-b2b-purple">
                   ✓ I'm in!
@@ -592,7 +592,7 @@ export function EventNoticeCard({
           onClose={() => setEditingNotice(false)}
         />
       )}
-      {text && <MentionText text={text} className="mt-2 block whitespace-pre-wrap break-words text-b2b-ink" />}
+      {text && <MentionText text={text} className="mt-2 block whitespace-pre-wrap break-words text-sm text-b2b-ink" />}
 
       {notice.gifUrl && (
         // eslint-disable-next-line @next/next/no-img-element -- external, unsized GIF from Tenor
@@ -619,7 +619,7 @@ export function EventNoticeCard({
         />
       )}
 
-      <div className="mt-2 flex items-center gap-4 text-xs">
+      <div className="mt-2 flex items-center gap-4 text-sm">
         <button
           type="button"
           onClick={toggleLike}
