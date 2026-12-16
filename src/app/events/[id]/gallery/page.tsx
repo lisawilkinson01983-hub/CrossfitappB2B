@@ -50,7 +50,7 @@ export default async function EventGalleryPage({
   const items = rawItems.map((item) => ({ ...item, canEdit: item.author.id === session.user.id }));
 
   return (
-    <main className="mx-auto max-w-2xl bg-b2b-bg px-4 pt-8 pb-28">
+    <main className="mx-auto min-h-[calc(100vh-env(safe-area-inset-top))] max-w-2xl bg-b2b-bg px-4 pt-8 pb-28">
       <NavBar title={`${event.name} Gallery`} back={{ href: `/events/${event.id}`, label: "Back to event" }} surface="bg" />
 
       {canAdd && (

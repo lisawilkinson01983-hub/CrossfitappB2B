@@ -270,7 +270,7 @@ export default async function ProfilePage() {
   );
 
   return (
-    <main className="mx-auto max-w-2xl bg-b2b-bg pt-8 pb-28">
+    <main className="mx-auto min-h-[calc(100vh-env(safe-area-inset-top))] max-w-2xl bg-b2b-bg pt-8 pb-28">
       <div className="px-4">
         <NavBar surface="bg" />
       </div>

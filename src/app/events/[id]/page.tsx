@@ -176,7 +176,7 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
   );
 
   return (
-    <main className="mx-auto max-w-2xl bg-b2b-bg px-4 pt-8 pb-28">
+    <main className="mx-auto min-h-[calc(100vh-env(safe-area-inset-top))] max-w-2xl bg-b2b-bg px-4 pt-8 pb-28">
       <NavBar surface="bg" />
 
       <div className="relative -mx-4 mt-6 h-[260px] overflow-hidden sm:-mx-0 sm:rounded-2xl">

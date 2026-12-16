@@ -94,7 +94,7 @@ export default async function MyEventsPage({
   const visibleEvents = [...eventsWithDistance].sort((a, b) => Number(b.pinned) - Number(a.pinned));
 
   return (
-    <main className="mx-auto max-w-2xl bg-b2b-bg px-4 pt-8 pb-28">
+    <main className="mx-auto min-h-[calc(100vh-env(safe-area-inset-top))] max-w-2xl bg-b2b-bg px-4 pt-8 pb-28">
       {!currentUser?.hasSeenEventsTour && (
         <SectionOnboarding
           section="events"

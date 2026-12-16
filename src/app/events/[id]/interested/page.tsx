@@ -81,7 +81,7 @@ export default async function EventInterestedPage({
   if (!(await assertEventVisible(event, session.user.id))) notFound();
 
   return (
-    <main className="mx-auto max-w-2xl bg-b2b-bg px-4 pt-8 pb-28">
+    <main className="mx-auto min-h-[calc(100vh-env(safe-area-inset-top))] max-w-2xl bg-b2b-bg px-4 pt-8 pb-28">
       <NavBar title="Interested" back={{ href: `/events/${event.id}`, label: `Back to ${event.name}` }} surface="bg" />
 
       <div className="mt-4 flex flex-col gap-4">

@@ -92,7 +92,7 @@ export default async function FeedPage({
     // (not the page's own beige bg-b2b-page) so the feed reads as one
     // continuous white surface, gold/charcoal brand accents standing out
     // against it, rather than a beige backdrop behind white post cards.
-    <main className="mx-auto max-w-2xl bg-b2b-bg pt-8 pb-28">
+    <main className="mx-auto min-h-[calc(100vh-env(safe-area-inset-top))] max-w-2xl bg-b2b-bg pt-8 pb-28">
       <div className="px-4">
         {!currentUser?.hasSeenFeedTour && (
           <SectionOnboarding
