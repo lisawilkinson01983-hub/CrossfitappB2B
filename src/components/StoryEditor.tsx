@@ -328,25 +328,15 @@ export const StoryEditor = forwardRef<StoryEditorHandle, { base: StoryBase; init
   }));
 
   return (
-    <div className="flex h-full flex-col">
+    <div className="relative h-full">
       <div
         ref={previewRef}
-        className="relative mx-auto aspect-[9/16] h-full max-h-full touch-none overflow-hidden transition-[max-height]"
+        className="relative mx-auto aspect-[9/16] h-full max-h-full touch-none overflow-hidden"
         onClick={() => {
           setSelectedId(null);
           setEditingId(null);
         }}
-        style={{
-          ...(base.kind === "color" ? { backgroundColor } : null),
-          // Shrinks the preview (and, since it's aspect-ratio locked, the
-          // whole column with it) by exactly however much on-screen
-          // keyboard is covering the bottom of the real viewport right
-          // now — freeing that same amount of room so the toolbar below
-          // it (font/size/color/border) lands above the keyboard on its
-          // own, in normal document flow, rather than needing to be
-          // shoved up over the top of the preview with a transform.
-          maxHeight: editingId ? `calc(100% - ${keyboardOffset}px)` : undefined,
-        }}
+        style={base.kind === "color" ? { backgroundColor } : undefined}
       >
         {base.kind === "photo" && mediaUrl.current && (
           // eslint-disable-next-line @next/next/no-img-element
@@ -466,19 +456,28 @@ export const StoryEditor = forwardRef<StoryEditorHandle, { base: StoryBase; init
         )}
       </div>
 
-      <div className="flex items-center justify-center gap-2 px-4 py-2">
+      {/* Floating right-edge dock, Instagram-style — the preview fills the
+          whole screen behind it instead of being squeezed by a toolbar
+          docked below it. Positioned to clear the cancel ("×") button the
+          parent (StoriesBar) floats at top-right over this same area. */}
+      <div
+        className="absolute right-3 flex flex-col gap-3"
+        style={{ top: "calc(env(safe-area-inset-top) + 4.5rem)" }}
+      >
         <button
           type="button"
           onClick={addBox}
           disabled={!fontsReady}
-          className="rounded-full bg-white/10 px-4 py-2 text-sm font-semibold text-white hover:bg-white/20 disabled:opacity-50"
+          aria-label="Add text"
+          title="Add text"
+          className="flex h-11 w-11 items-center justify-center rounded-full bg-black/40 font-display text-base text-white backdrop-blur-sm hover:bg-black/55 disabled:opacity-50"
         >
-          Aa Add text
+          Aa
         </button>
       </div>
 
       {base.kind === "color" && !selected && (
-        <div className="flex items-center justify-center gap-2 px-4 pb-2">
+        <div className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-2 bg-gradient-to-t from-black/60 to-transparent px-4 pb-[calc(env(safe-area-inset-bottom)+1.25rem)] pt-10">
           {BG_SWATCHES.map((color) => (
             <button
               key={color}
@@ -502,7 +501,10 @@ export const StoryEditor = forwardRef<StoryEditorHandle, { base: StoryBase; init
       )}
 
       {selected && (
-        <div className="flex flex-col gap-2 border-t border-white/10 bg-black px-4 py-3">
+        <div
+          className="absolute inset-x-0 bottom-0 flex flex-col gap-2 bg-gradient-to-t from-black/80 via-black/55 to-transparent px-4 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] pt-10 transition-transform"
+          style={{ transform: `translateY(-${keyboardOffset}px)` }}
+        >
           <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
             <span className="shrink-0 text-[10px] uppercase tracking-wide text-white/50">Font</span>
             {STORY_FONTS.map((f) => (
