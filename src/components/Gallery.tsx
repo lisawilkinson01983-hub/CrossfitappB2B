@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { SectionCard } from "@/components/SectionCard";
+import { FlushSection } from "@/components/FlushSection";
 import { GalleryLightbox } from "@/components/GalleryLightbox";
 import { getGalleryItems } from "@/lib/gallery";
 
@@ -11,7 +11,7 @@ export async function Gallery({ userId, canAdd = false }: { userId: string; canA
   const galleryHref = `/profile/${userId}/gallery`;
 
   return (
-    <SectionCard
+    <FlushSection
       title={
         <Link href={galleryHref} className="hover:underline">
           Gallery
@@ -44,6 +44,6 @@ export async function Gallery({ userId, canAdd = false }: { userId: string; canA
           tight
         />
       )}
-    </SectionCard>
+    </FlushSection>
   );
 }

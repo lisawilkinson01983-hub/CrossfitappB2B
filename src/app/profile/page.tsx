@@ -6,7 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { NavBar } from "@/components/NavBar";
 import { ProfileDetails } from "@/components/ProfileDetails";
 import { Gallery } from "@/components/Gallery";
-import { SectionCard } from "@/components/SectionCard";
+import { FlushSection } from "@/components/FlushSection";
 import { PostCard } from "@/components/PostCard";
 import { postCardInclude, toPostCardData } from "@/lib/posts";
 import { ProfileContentTabs, type ProfileTab } from "@/components/ProfileContentTabs";
@@ -242,7 +242,7 @@ export default async function ProfilePage() {
   });
 
   const wallSection = (
-    <SectionCard title="Wall">
+    <FlushSection title="Wall">
       <div className="flex flex-col gap-4">
         <WallComposer
           wallOwnerId={user.id}
@@ -266,14 +266,16 @@ export default async function ProfilePage() {
           </>
         )}
       </div>
-    </SectionCard>
+    </FlushSection>
   );
 
   return (
-    <main className="mx-auto max-w-2xl px-4 pt-8 pb-28">
-      <NavBar />
+    <main className="mx-auto max-w-2xl bg-b2b-bg pt-8 pb-28">
+      <div className="px-4">
+        <NavBar surface="bg" />
+      </div>
 
-      <div className="mt-6 flex flex-col gap-6">
+      <div className="mt-6 flex flex-col">
         <ProfileDetails
           user={user}
           accountEmail={user.account?.email ?? ""}
@@ -293,16 +295,14 @@ export default async function ProfilePage() {
 
         <Gallery userId={user.id} canAdd />
 
-        <SectionCard>
-          <ProfileContentTabs tabs={tabs} />
-        </SectionCard>
+        <ProfileContentTabs tabs={tabs} />
 
         {incomingRequests.length > 0 && (
-          <SectionCard title="Follow requests">
+          <FlushSection title="Follow requests">
             <IncomingFollowRequests
               requests={incomingRequests.map((r) => ({ id: r.id, requester: r.requester }))}
             />
-          </SectionCard>
+          </FlushSection>
         )}
       </div>
     </main>

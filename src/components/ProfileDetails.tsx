@@ -14,7 +14,7 @@ import {
 } from "@/lib/labels";
 import { PB_FIELDS, type PbField } from "@/lib/validation";
 import { OTHER_GYM, UNAFFILIATED } from "@/lib/gyms";
-import { SectionCard } from "@/components/SectionCard";
+import { FlushSection } from "@/components/FlushSection";
 import { ExpandableHeroPhoto } from "@/components/ExpandableHeroPhoto";
 import { BackLink } from "@/components/BackLink";
 import { OpenLevelBadge } from "@/components/OpenLevelBadge";
@@ -175,8 +175,8 @@ export async function ProfileDetails({
   }
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-4">
+    <div className="flex flex-col">
+      <div className="mb-4 px-4">
         <ExpandableHeroPhoto photo={user.photo} name={user.name}>
           {(backHref || user.status) && (
             <div className="absolute left-3 top-3 z-10 flex items-center gap-2">
@@ -244,9 +244,9 @@ export async function ProfileDetails({
             </div>
           )}
         </ExpandableHeroPhoto>
+      </div>
 
-        <div className="overflow-hidden rounded-2xl border border-b2b-purple/10 bg-b2b-card shadow-sm shadow-b2b-purple/5">
-        <div className="px-5 py-5">
+      <div className="border-b-2 border-b2b-purple/10 px-4 pb-5">
           {showEmail && <p className="text-sm text-b2b-ink/50">{accountEmail}</p>}
 
           {!isOwner && actions && (
@@ -323,14 +323,12 @@ export async function ProfileDetails({
           )}
 
           {user.bio && <p className="mt-4 max-w-sm text-sm italic text-b2b-ink/70">&ldquo;{user.bio}&rdquo;</p>}
-        </div>
-        </div>
       </div>
 
       {wallSection}
 
       {!isAffiliate && (
-        <SectionCard
+        <FlushSection
           title="Key PBs (kg)"
           action={
             hasMorePbs && (
@@ -341,11 +339,11 @@ export async function ProfileDetails({
           }
         >
           <PbCardBody pbs={pbs} isOwner={isOwner} editorInitial={pbEditorInitial} />
-        </SectionCard>
+        </FlushSection>
       )}
 
       {!isAffiliate && (
-        <SectionCard title="Competition stats">
+        <FlushSection title="Competition stats">
           <CompetitionStatsCardBody
             openResults={openResults}
             communityCupResults={communityCupResults}
@@ -354,7 +352,7 @@ export async function ProfileDetails({
             hideRecentOpen={user.hideRecentOpen}
             hideRecentCommunityCup={user.hideRecentCommunityCup}
           />
-        </SectionCard>
+        </FlushSection>
       )}
     </div>
   );

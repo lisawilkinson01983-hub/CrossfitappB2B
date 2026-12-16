@@ -18,21 +18,23 @@ export function ProfileContentTabs({ tabs, defaultKey }: { tabs: ProfileTab[]; d
 
   return (
     <div>
-      <div className="flex gap-0.5 rounded-xl bg-b2b-bg p-1">
+      <div className="flex border-b border-b2b-purple/10">
         {tabs.map((tab) => (
           <button
             key={tab.key}
             type="button"
             onClick={() => setActive(tab.key)}
-            className={`flex-1 rounded-lg py-2 text-sm font-semibold transition-colors ${
-              activeTab.key === tab.key ? "bg-b2b-pink text-white shadow-sm" : "text-b2b-ink/50 hover:text-b2b-ink/70"
+            className={`flex-1 border-b-2 py-3 text-sm font-semibold transition-colors ${
+              activeTab.key === tab.key
+                ? "border-b2b-pink text-b2b-pink"
+                : "border-transparent text-b2b-ink/40 hover:text-b2b-ink/70"
             }`}
           >
             {tab.label}
           </button>
         ))}
       </div>
-      <div className="mt-4">{activeTab.content}</div>
+      <div className="px-4 py-4">{activeTab.content}</div>
     </div>
   );
 }

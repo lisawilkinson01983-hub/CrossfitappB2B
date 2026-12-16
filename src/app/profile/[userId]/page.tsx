@@ -7,7 +7,7 @@ import { prisma } from "@/lib/prisma";
 import { NavBar } from "@/components/NavBar";
 import { ProfileDetails } from "@/components/ProfileDetails";
 import { Gallery } from "@/components/Gallery";
-import { SectionCard } from "@/components/SectionCard";
+import { FlushSection } from "@/components/FlushSection";
 import { PostCard } from "@/components/PostCard";
 import { postCardInclude, toPostCardData } from "@/lib/posts";
 import { ProfileContentTabs, type ProfileTab } from "@/components/ProfileContentTabs";
@@ -236,7 +236,7 @@ export default async function UserProfilePage({
     });
 
     wallSection = (
-      <SectionCard title="Wall">
+      <FlushSection title="Wall">
         <div className="flex flex-col gap-4">
           <WallComposer
             wallOwnerId={user.id}
@@ -264,17 +264,19 @@ export default async function UserProfilePage({
             </>
           )}
         </div>
-      </SectionCard>
+      </FlushSection>
     );
   }
 
   return (
-    <main className="mx-auto max-w-2xl px-4 pt-8 pb-28">
-      <NavBar />
+    <main className="mx-auto max-w-2xl bg-b2b-bg pt-8 pb-28">
+      <div className="px-4">
+        <NavBar surface="bg" />
+      </div>
 
-      <div className="mt-6 flex flex-col gap-6">
+      <div className="mt-6 flex flex-col">
         {isLockedOut ? (
-          <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-4 px-4">
             <ExpandableHeroPhoto photo={user.photo} name={user.name}>
               <div className="absolute left-3 top-3 z-10">
                 <BackLink href="/feed" variant="overlay">
@@ -294,24 +296,22 @@ export default async function UserProfilePage({
               </div>
             </ExpandableHeroPhoto>
 
-            <SectionCard>
-              <div className="flex flex-col gap-3">
-                <div className="flex items-center gap-2">
-                  <MessageButton targetUserId={user.id} fullWidth />
-                  <FollowButton targetUserId={user.id} initialStatus={followStatus} fullWidth />
-                  <ProfileMoreMenu
-                    targetUserId={user.id}
-                    targetName={user.name}
-                    initialBlocked={Boolean(blockRow)}
-                    initialMuted={Boolean(muteRow)}
-                  />
-                </div>
-
-                <p className="border-t border-b2b-purple/10 pt-3 text-center text-sm text-b2b-ink/50">
-                  This account is private. Follow {user.name} to see their profile, PBs and workouts.
-                </p>
+            <div className="flex flex-col gap-3">
+              <div className="flex items-center gap-2">
+                <MessageButton targetUserId={user.id} fullWidth />
+                <FollowButton targetUserId={user.id} initialStatus={followStatus} fullWidth />
+                <ProfileMoreMenu
+                  targetUserId={user.id}
+                  targetName={user.name}
+                  initialBlocked={Boolean(blockRow)}
+                  initialMuted={Boolean(muteRow)}
+                />
               </div>
-            </SectionCard>
+
+              <p className="border-t border-b2b-purple/10 pt-3 text-center text-sm text-b2b-ink/50">
+                This account is private. Follow {user.name} to see their profile, PBs and workouts.
+              </p>
+            </div>
           </div>
         ) : (
           <>
@@ -347,9 +347,7 @@ export default async function UserProfilePage({
 
             <Gallery userId={user.id} />
 
-            <SectionCard>
-              <ProfileContentTabs tabs={tabs} />
-            </SectionCard>
+            <ProfileContentTabs tabs={tabs} />
           </>
         )}
       </div>
