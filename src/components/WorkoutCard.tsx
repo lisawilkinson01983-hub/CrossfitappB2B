@@ -1,5 +1,5 @@
-import Image from "next/image";
 import Link from "next/link";
+import { ExpandableImage } from "./ExpandableImage";
 import { WORKOUT_INTENSITY_BADGE_CLASSES, WORKOUT_INTENSITY_LABELS } from "@/lib/labels";
 import type { WorkoutIntensityOption, WorkoutUnitOption } from "@/lib/validation";
 import { DeleteWorkoutButton } from "./DeleteWorkoutButton";
@@ -78,12 +78,10 @@ export function WorkoutCard({
       )}
 
       {workout.photo && (
-        <Image
+        <ExpandableImage
           src={workout.photo}
           alt={`${workout.wodName} photo`}
-          width={200}
-          height={200}
-          className="mt-2 rounded object-cover"
+          className="mt-2 max-h-96 w-full object-cover"
         />
       )}
 
