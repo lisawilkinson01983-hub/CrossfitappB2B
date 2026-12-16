@@ -42,4 +42,9 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- RecentMediaPlugin (the story composer's inline "recent photos" grid)
+         reading the photo library — both declared since which one actually
+         applies depends on the device's own Android version. -->
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
 </manifest>

@@ -8,6 +8,7 @@ import { StoryViewer } from "@/components/StoryViewer";
 import { StoryEditor, type StoryBase, type StoryEditorHandle, type StoryEditorOutput } from "@/components/StoryEditor";
 import { MAX_VIDEO_SECONDS, MAX_PHOTO_BYTES, MAX_PHOTO_MB } from "@/lib/media";
 import { nativeCameraAvailable, pickPhotoFromNativeLibrary } from "@/lib/nativeCamera";
+import { getRecentPhotoFile, listRecentPhotos, type RecentMediaItem } from "@/lib/nativeRecentMedia";
 import { readVideoInfo } from "@/lib/readVideoInfo";
 import { MAX_STORY_MENTIONS, type StoryGroup } from "@/lib/stories";
 import { USER_STATUS_BADGE_CLASSES, USER_STATUS_EMOJI, USER_STATUS_LABELS } from "@/lib/labels";
@@ -74,10 +75,22 @@ export function StoriesBar({
   // `window`) — starts false, same as a plain web visitor would get, and
   // flips true right after mount if this is actually the native app shell.
   const [isNativeApp, setIsNativeApp] = useState(false);
+  // Thumbnails for the inline "Recents" grid in the Add to story sheet —
+  // null until loaded, empty once loaded if there's nothing to show (no
+  // photos, declined permission, or a plain browser where this is just
+  // always empty) — the grid itself simply doesn't render in either empty
+  // case, same as if this feature didn't exist there.
+  const [recentPhotos, setRecentPhotos] = useState<RecentMediaItem[] | null>(null);
+  const [pickingRecentId, setPickingRecentId] = useState<string | null>(null);
 
   useEffect(() => {
     setIsNativeApp(nativeCameraAvailable());
   }, []);
+
+  useEffect(() => {
+    if (!composerChoiceOpen || !isNativeApp || recentPhotos !== null) return;
+    listRecentPhotos().then(setRecentPhotos);
+  }, [composerChoiceOpen, isNativeApp, recentPhotos]);
 
   const [tagging, setTagging] = useState(false);
   const [tagQuery, setTagQuery] = useState("");
@@ -213,6 +226,18 @@ export function StoriesBar({
     setComposerChoiceOpen(false);
     setMediaError(null);
     setPending({ kind: "color" });
+  }
+
+  async function pickRecentPhoto(id: string) {
+    setPickingRecentId(id);
+    const file = await getRecentPhotoFile(id);
+    setPickingRecentId(null);
+    if (!file) {
+      setMediaError("Couldn't load that photo — please try another");
+      return;
+    }
+    setComposerChoiceOpen(false);
+    await handlePickedFile(file);
   }
 
   function cancelPending() {
@@ -584,14 +609,16 @@ export function StoriesBar({
 
       {/* A full-screen "Add to story" sheet, not a small popup menu — same
           entry-point shape as Instagram's own (header + close, then the
-          choices front and center), rather than a cramped stacked list.
-          We don't have a live camera feed or a readable photo-library grid
-          to show here (no getUserMedia/camera pipeline, and the browser
-          can't list someone's photos without them picking through the native
-          chooser anyway) — so "Photo or video" still hands off to that
-          native picker, same as before, just reached from this screen
-          instead of a tiny popup. */}
-      {composerChoiceOpen && (
+          choices front and center). On the native app, with real recent
+          photos to show (see nativeRecentMedia.ts), it also renders them
+          inline as a grid, same as Instagram's own screen — tapping one
+          jumps straight to the editor with that exact photo. Everywhere
+          else (a plain browser, or the native app before that grid has
+          loaded/if it came back empty) it falls back to the two plain
+          tiles, same as before. */}
+      {composerChoiceOpen && (() => {
+        const hasRecentsGrid = isNativeApp && !!recentPhotos && recentPhotos.length > 0;
+        return (
         <div className="fixed inset-0 z-[60] flex flex-col bg-black">
           <div
             className="flex items-center justify-between px-4 pb-3"
@@ -609,7 +636,9 @@ export function StoriesBar({
             <div className="h-9 w-9" />
           </div>
 
-          <div className="grid flex-1 grid-cols-2 content-center gap-4 px-6">
+          <div
+            className={`grid shrink-0 grid-cols-2 gap-4 px-6 ${hasRecentsGrid ? "pb-4" : "flex-1 content-center"}`}
+          >
             <button
               type="button"
               onClick={async () => {
@@ -642,25 +671,67 @@ export function StoriesBar({
             </button>
           </div>
 
-          {/* The native photo-library shortcut above only ever hands back a
-              photo (Capacitor's Camera plugin has no "pick an existing
-              video" mode) — this is the one remaining way to post a video
-              there, through the OS's own picker same as every other app. */}
-          {isNativeApp && (
-            <button
-              type="button"
-              onClick={() => {
-                setComposerChoiceOpen(false);
-                videoInputRef.current?.click();
-              }}
-              className="text-center text-sm font-medium text-white/60 hover:text-white"
-              style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + 1.5rem)" }}
-            >
-              Choose a video instead
-            </button>
+          {hasRecentsGrid ? (
+            <>
+              <div className="flex shrink-0 items-center justify-between px-6 pb-2">
+                <p className="text-sm font-semibold text-white">Recents</p>
+                {/* The grid above only ever has photos (PhotoKit/MediaStore
+                    thumbnails) — this is the one remaining way to post a
+                    video, through the OS's own picker same as every other
+                    app. */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setComposerChoiceOpen(false);
+                    videoInputRef.current?.click();
+                  }}
+                  className="text-sm font-medium text-white/60 hover:text-white"
+                >
+                  Choose a video instead
+                </button>
+              </div>
+              <div
+                className="grid flex-1 auto-rows-min grid-cols-3 gap-0.5 overflow-y-auto"
+                style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + 1rem)" }}
+              >
+                {recentPhotos!.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => pickRecentPhoto(item.id)}
+                    disabled={pickingRecentId !== null}
+                    aria-label="Use this photo"
+                    className="relative aspect-square overflow-hidden disabled:opacity-60"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element -- a data: URL thumbnail from the native plugin, not a servable app path */}
+                    <img src={item.thumbnailDataUrl} alt="" className="h-full w-full object-cover" />
+                    {pickingRecentId === item.id && (
+                      <div className="absolute inset-0 flex items-center justify-center bg-black/50">
+                        <div className="h-6 w-6 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+                      </div>
+                    )}
+                  </button>
+                ))}
+              </div>
+            </>
+          ) : (
+            isNativeApp && (
+              <button
+                type="button"
+                onClick={() => {
+                  setComposerChoiceOpen(false);
+                  videoInputRef.current?.click();
+                }}
+                className="text-center text-sm font-medium text-white/60 hover:text-white"
+                style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + 1.5rem)" }}
+              >
+                Choose a video instead
+              </button>
+            )
           )}
         </div>
-      )}
+        );
+      })()}
 
       {!pending && mediaError && <p className="mt-1 text-xs text-red-600">{mediaError}</p>}
 
