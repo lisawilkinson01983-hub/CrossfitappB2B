@@ -1,14 +1,13 @@
 import Link from "next/link";
+import Image from "next/image";
 import { redirect } from "next/navigation";
 import { getServerSession } from "next-auth";
 import type { Prisma } from "@prisma/client";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { NavBar } from "@/components/NavBar";
-import { SectionCard } from "@/components/SectionCard";
 import { CollapsibleSearch } from "@/components/CollapsibleSearch";
 import { SectionOnboarding } from "@/components/SectionOnboarding";
-import { Avatar } from "@/components/Avatar";
 import { PinButton } from "@/components/PinButton";
 import { EventEngagementButtons } from "@/components/EventEngagementButtons";
 import { distanceMiles, ensureUserAreaCoords, ensureEventCoords } from "@/lib/geocode";
@@ -16,6 +15,14 @@ import { formatEventDate } from "@/lib/eventDate";
 import { isCompetitionEvent } from "@/lib/labels";
 import { EditIcon } from "@/components/EditIcon";
 import { MyTeamsTab } from "./MyTeamsTab";
+
+// Shown behind a list card's thumbnail when the event has no photo — same
+// pattern as Discover's own events list and the event page's hero, so a
+// photo-less event reads as "on brand" here too rather than a blank tile.
+const NO_PHOTO_PATTERN = {
+  backgroundImage:
+    "repeating-linear-gradient(135deg, rgba(184,132,42,0.22) 0px, rgba(184,132,42,0.22) 2px, transparent 2px, transparent 18px)",
+};
 
 export default async function MyEventsPage({
   searchParams,
@@ -87,7 +94,7 @@ export default async function MyEventsPage({
   const visibleEvents = [...eventsWithDistance].sort((a, b) => Number(b.pinned) - Number(a.pinned));
 
   return (
-    <main className="mx-auto max-w-2xl px-4 pt-8 pb-28">
+    <main className="mx-auto max-w-2xl bg-b2b-bg px-4 pt-8 pb-28">
       {!currentUser?.hasSeenEventsTour && (
         <SectionOnboarding
           section="events"
@@ -108,6 +115,7 @@ export default async function MyEventsPage({
       )}
       <NavBar
         title="My Events"
+        surface="bg"
         action={
           <Link
             href="/events/submit"
@@ -118,22 +126,22 @@ export default async function MyEventsPage({
         }
       />
 
-      <div className="mt-4 flex gap-4 border-b border-gray-200 text-sm font-medium">
+      <div className="mt-4 flex gap-4 border-b border-b2b-purple/10 text-sm font-medium">
         <Link
           href="/events/mine?tab=upcoming"
-          className={`pb-2 ${tab === "upcoming" ? "border-b-2 border-b2b-purple text-b2b-purple" : "text-b2b-ink/40"}`}
+          className={`pb-2 ${tab === "upcoming" ? "border-b-2 border-b2b-pink text-b2b-pink" : "text-b2b-ink/40"}`}
         >
           Upcoming events
         </Link>
         <Link
           href="/events/mine?tab=past"
-          className={`pb-2 ${tab === "past" ? "border-b-2 border-b2b-purple text-b2b-purple" : "text-b2b-ink/40"}`}
+          className={`pb-2 ${tab === "past" ? "border-b-2 border-b2b-pink text-b2b-pink" : "text-b2b-ink/40"}`}
         >
           Past events
         </Link>
         <Link
           href="/events/mine?tab=teams"
-          className={`pb-2 ${tab === "teams" ? "border-b-2 border-b2b-purple text-b2b-purple" : "text-b2b-ink/40"}`}
+          className={`pb-2 ${tab === "teams" ? "border-b-2 border-b2b-pink text-b2b-pink" : "text-b2b-ink/40"}`}
         >
           My Teams
         </Link>
@@ -144,7 +152,6 @@ export default async function MyEventsPage({
       ) : (
       <div className="mt-4 flex flex-col gap-6">
         <CollapsibleSearch label="Search my events by name or area" defaultOpen={!!q}>
-        <SectionCard>
           <form method="GET" className="flex flex-col gap-3">
             <input type="hidden" name="tab" value={tab} />
             <label htmlFor="q" className="sr-only">
@@ -175,7 +182,6 @@ export default async function MyEventsPage({
               </Link>
             </div>
           </form>
-        </SectionCard>
         </CollapsibleSearch>
 
         {visibleEvents.length === 0 ? (
@@ -194,8 +200,8 @@ export default async function MyEventsPage({
               return (
                 <div
                   key={event.id}
-                  className={`relative rounded-xl border bg-b2b-card p-4 ${
-                    pinned ? "border-b2b-pink/40" : "border-b2b-purple/10"
+                  className={`relative rounded-2xl bg-b2b-card p-3.5 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_8px_18px_-14px_rgba(35,34,35,0.3)] ${
+                    pinned ? "ring-1 ring-b2b-pink/40" : ""
                   } ${tab === "past" ? "opacity-75" : ""}`}
                 >
                   {tab === "upcoming" && isCompetitionEvent(event) && event.isPrivate && (
@@ -207,9 +213,20 @@ export default async function MyEventsPage({
                     </span>
                   )}
                   <div className="flex items-start justify-between gap-3">
-                    <div className="flex items-center gap-3">
-                      <Avatar photo={event.photo} name={event.name} size={48} />
-                      <div>
+                    <div className="flex items-start gap-3">
+                      <div
+                        className="relative h-[84px] w-[84px] shrink-0 overflow-hidden rounded-2xl bg-b2b-ink"
+                        style={event.photo ? undefined : NO_PHOTO_PATTERN}
+                      >
+                        {event.photo ? (
+                          <Image src={event.photo} alt="" fill sizes="84px" className="object-cover" />
+                        ) : (
+                          <span className="absolute inset-0 flex items-center justify-center font-display text-4xl text-b2b-pink/40">
+                            {event.name.charAt(0).toUpperCase()}
+                          </span>
+                        )}
+                      </div>
+                      <div className="min-w-0">
                         <p className="font-semibold">
                           <Link href={`/events/${event.id}`} className="hover:underline">
                             {event.name}
@@ -236,7 +253,7 @@ export default async function MyEventsPage({
                     </div>
                   </div>
                   {event.description && (
-                    <p className="mt-2 line-clamp-2 text-sm text-b2b-ink/70">{event.description}</p>
+                    <p className="mt-2.5 line-clamp-2 text-sm text-b2b-ink/70">{event.description}</p>
                   )}
                   {tab === "past" ? (
                     <div className="mt-3 flex gap-4 text-xs font-medium text-b2b-ink/60">
