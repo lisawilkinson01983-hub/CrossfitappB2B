@@ -5,7 +5,6 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { NavBar } from "@/components/NavBar";
-import { SectionCard } from "@/components/SectionCard";
 import { BackIcon } from "@/components/BackIcon";
 import { assertEventVisible } from "@/lib/eventVisibility";
 import { EventWorkoutReactions } from "@/components/EventWorkoutReactions";
@@ -45,13 +44,14 @@ export default async function EventWorkoutPage({
   const hasScaledVersion = !!(workout.scaledWorkout || workout.scaledStandards || workout.scaledWorkflow);
 
   return (
-    <main className="mx-auto max-w-2xl px-4 pt-8 pb-28">
+    <main className="mx-auto max-w-2xl bg-b2b-bg px-4 pt-8 pb-28">
       <NavBar
         back={
           workout.photo
             ? undefined
             : { href: `/events/${eventId}`, label: `Back to ${event.name}` }
         }
+        surface="bg"
       />
 
       {workout.photo ? (
@@ -77,64 +77,62 @@ export default async function EventWorkoutPage({
       ) : null}
 
       <div className="mt-4">
-        <SectionCard>
-          {!workout.photo && (
-            <div className="flex items-center gap-3">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-b2b-pink/30 bg-b2b-pink/10 font-display text-xl leading-none text-b2b-pink">
-                {workout.number}
-              </span>
-              <h1 className="font-display text-2xl leading-none text-b2b-ink">{workout.title}</h1>
-            </div>
-          )}
+        {!workout.photo && (
+          <div className="flex items-center gap-3">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-b2b-pink/30 bg-b2b-pink/10 font-display text-xl leading-none text-b2b-pink">
+              {workout.number}
+            </span>
+            <h1 className="font-display text-2xl leading-none text-b2b-ink">{workout.title}</h1>
+          </div>
+        )}
 
-          {hasScaledVersion ? (
-            <div className={workout.photo ? "" : "mt-5 border-t border-b2b-purple/10 pt-4"}>
-              <WorkoutDivisionTabs
-                rx={{ workout: workout.workout, standards: workout.standards, workflow: workout.workflow }}
-                scaled={{
-                  workout: workout.scaledWorkout,
-                  standards: workout.scaledStandards,
-                  workflow: workout.scaledWorkflow,
-                }}
-              />
-            </div>
-          ) : (
-            <>
-              <div className={workout.photo ? "" : "mt-5 border-t border-b2b-purple/10 pt-4"}>
-                <h2 className="text-xs font-semibold uppercase tracking-wider text-b2b-ink/50">Workout</h2>
-                <p className="mt-1.5 whitespace-pre-wrap break-words text-sm text-b2b-ink/80">
-                  {workout.workout ?? "Not released yet."}
-                </p>
-              </div>
-
-              <div className="mt-5 border-t border-b2b-purple/10 pt-4">
-                <h2 className="text-xs font-semibold uppercase tracking-wider text-b2b-ink/50">Standards</h2>
-                <p className="mt-1.5 whitespace-pre-wrap break-words text-sm text-b2b-ink/80">
-                  {workout.standards ?? "Not released yet."}
-                </p>
-              </div>
-
-              <div className="mt-5 border-t border-b2b-purple/10 pt-4">
-                <h2 className="text-xs font-semibold uppercase tracking-wider text-b2b-ink/50">Workflow</h2>
-                <p className="mt-1.5 whitespace-pre-wrap break-words text-sm text-b2b-ink/80">
-                  {workout.workflow ?? "Not released yet."}
-                </p>
-              </div>
-            </>
-          )}
-
-          <div className="mt-5 flex items-center justify-between border-t border-b2b-purple/10 pt-4">
-            <EventWorkoutReactions
-              eventWorkoutId={workout.id}
-              initialReactions={summarizeReactions(workout.reactions, session.user.id)}
-            />
-            <EventWorkoutShareButton
-              eventWorkoutId={workout.id}
-              initialShared={workout.posts.length > 0}
-              initialCount={workout._count.posts}
+        {hasScaledVersion ? (
+          <div className={workout.photo ? "" : "mt-5 border-t border-b2b-purple/10 pt-4"}>
+            <WorkoutDivisionTabs
+              rx={{ workout: workout.workout, standards: workout.standards, workflow: workout.workflow }}
+              scaled={{
+                workout: workout.scaledWorkout,
+                standards: workout.scaledStandards,
+                workflow: workout.scaledWorkflow,
+              }}
             />
           </div>
-        </SectionCard>
+        ) : (
+          <>
+            <div className={workout.photo ? "" : "mt-5 border-t border-b2b-purple/10 pt-4"}>
+              <h2 className="text-xs font-semibold uppercase tracking-wider text-b2b-ink/50">Workout</h2>
+              <p className="mt-1.5 whitespace-pre-wrap break-words text-sm text-b2b-ink/80">
+                {workout.workout ?? "Not released yet."}
+              </p>
+            </div>
+
+            <div className="mt-5 border-t border-b2b-purple/10 pt-4">
+              <h2 className="text-xs font-semibold uppercase tracking-wider text-b2b-ink/50">Standards</h2>
+              <p className="mt-1.5 whitespace-pre-wrap break-words text-sm text-b2b-ink/80">
+                {workout.standards ?? "Not released yet."}
+              </p>
+            </div>
+
+            <div className="mt-5 border-t border-b2b-purple/10 pt-4">
+              <h2 className="text-xs font-semibold uppercase tracking-wider text-b2b-ink/50">Workflow</h2>
+              <p className="mt-1.5 whitespace-pre-wrap break-words text-sm text-b2b-ink/80">
+                {workout.workflow ?? "Not released yet."}
+              </p>
+            </div>
+          </>
+        )}
+
+        <div className="mt-5 flex items-center justify-between border-t border-b2b-purple/10 pt-4">
+          <EventWorkoutReactions
+            eventWorkoutId={workout.id}
+            initialReactions={summarizeReactions(workout.reactions, session.user.id)}
+          />
+          <EventWorkoutShareButton
+            eventWorkoutId={workout.id}
+            initialShared={workout.posts.length > 0}
+            initialCount={workout._count.posts}
+          />
+        </div>
       </div>
     </main>
   );

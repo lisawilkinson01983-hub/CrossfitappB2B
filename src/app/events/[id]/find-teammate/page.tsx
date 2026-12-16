@@ -3,7 +3,6 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { NavBar } from "@/components/NavBar";
-import { SectionCard } from "@/components/SectionCard";
 import { EventNoticesPanel } from "@/components/EventNoticesPanel";
 import { InterestedAthletesCarousel, type InterestedAthlete } from "@/components/InterestedAthletesCarousel";
 import { SuggestedTeammates, type SuggestedTeammate } from "@/components/SuggestedTeammates";
@@ -164,23 +163,23 @@ export default async function FindTeammatePage({ params }: { params: Promise<{ i
   }
 
   return (
-    <main className="mx-auto max-w-2xl px-4 pt-8 pb-28">
-      <NavBar title="Find a Teammate" back={{ href: `/events/${event.id}`, label: `Back to ${event.name}` }} />
+    <main className="mx-auto max-w-2xl bg-b2b-bg px-4 pt-8 pb-28">
+      <NavBar title="Find a Teammate" back={{ href: `/events/${event.id}`, label: `Back to ${event.name}` }} surface="bg" />
 
-      <div className="mt-4 flex flex-col gap-4">
+      <div className="mt-4 flex flex-col gap-5">
         {suggestedTeammates.length > 0 && (
-          <SectionCard>
+          <div className="border-b border-b2b-purple/10 pb-5">
             <SuggestedTeammates items={suggestedTeammates} />
-          </SectionCard>
+          </div>
         )}
 
         {suggestedTeams.length > 0 && (
-          <SectionCard>
+          <div className="border-b border-b2b-purple/10 pb-5">
             <SuggestedTeams teams={suggestedTeams} eventName={event.name} />
-          </SectionCard>
+          </div>
         )}
 
-        <SectionCard>
+        <div>
           <p className="mb-3 text-sm text-b2b-ink/50">Browse who's interested, or post your own request below.</p>
 
           <InterestedAthletesCarousel athletes={athletes} />
@@ -190,7 +189,7 @@ export default async function FindTeammatePage({ params }: { params: Promise<{ i
           <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-b2b-ink/45">Post a request</p>
           <p className="mb-3 text-sm text-b2b-ink/50">Looking for teammates yourself? Let others know.</p>
           <EventNoticesPanel eventId={event.id} />
-        </SectionCard>
+        </div>
       </div>
     </main>
   );

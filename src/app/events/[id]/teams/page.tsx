@@ -49,8 +49,8 @@ export default async function EventTeamsPage({ params }: { params: Promise<{ id:
   const viewerInviteCode = await getOrCreateInviteCode(session.user.id);
 
   return (
-    <main className="mx-auto max-w-2xl px-4 pt-8 pb-28">
-      <NavBar title="Teams" back={{ href: `/events/${event.id}`, label: `Back to ${event.name}` }} />
+    <main className="mx-auto max-w-2xl bg-b2b-bg px-4 pt-8 pb-28">
+      <NavBar title="Teams" back={{ href: `/events/${event.id}`, label: `Back to ${event.name}` }} surface="bg" />
 
       <div className="mt-4">
         <EventTeamsHeader

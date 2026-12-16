@@ -221,8 +221,8 @@ export default async function EventResultsPage({ params }: { params: Promise<{ i
   const showLogResultButton = hasEnded && !viewerHasLoggedResult;
 
   return (
-    <main className="mx-auto max-w-2xl px-4 pt-8 pb-28">
-      <NavBar title="Results" back={{ href: `/events/${event.id}`, label: `Back to ${event.name}` }} />
+    <main className="mx-auto max-w-2xl bg-b2b-bg px-4 pt-8 pb-28">
+      <NavBar title="Results" back={{ href: `/events/${event.id}`, label: `Back to ${event.name}` }} surface="bg" />
 
       <p className="mt-4 text-xs text-b2b-ink/50">
         {event.name} · {loggedCount} of {fieldSize ?? loggedCount} logged

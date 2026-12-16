@@ -4,7 +4,6 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { NavBar } from "@/components/NavBar";
-import { SectionCard } from "@/components/SectionCard";
 import { SwipeCardList, type SwipeCardItem } from "@/components/SwipeCardList";
 import { MessageButton } from "@/components/MessageButton";
 import { OpenLevelBadge } from "@/components/OpenLevelBadge";
@@ -85,12 +84,11 @@ export default async function EventParticipantsPage({
   }));
 
   return (
-    <main className="mx-auto max-w-2xl px-4 pt-8 pb-28">
-      <NavBar title="Participants" back={{ href: `/events/${event.id}`, label: `Back to ${event.name}` }} />
+    <main className="mx-auto max-w-2xl bg-b2b-bg px-4 pt-8 pb-28">
+      <NavBar title="Participants" back={{ href: `/events/${event.id}`, label: `Back to ${event.name}` }} surface="bg" />
 
       <div className="mt-4 flex flex-col gap-4">
         <CollapsibleSearch label={`Search ${noun}s by name`} defaultOpen={hasFilters}>
-        <SectionCard>
           <p className="text-sm text-b2b-ink/50">
             {isPrivateSocial ? "Everyone going" : "Everyone competing"} in {event.name} — browse below, search by
             name, or filter by ability and gender.
@@ -159,7 +157,6 @@ export default async function EventParticipantsPage({
               Clear filters
             </Link>
           )}
-        </SectionCard>
         </CollapsibleSearch>
 
         <SwipeCardList
