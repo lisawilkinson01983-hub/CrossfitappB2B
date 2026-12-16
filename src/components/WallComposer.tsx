@@ -141,10 +141,10 @@ export function WallComposer({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="flex w-full items-center gap-2.5 rounded-xl border border-b2b-purple/10 bg-b2b-card px-3.5 py-2.5 text-left hover:bg-b2b-bg"
+        className="flex w-full items-center gap-3 border border-b2b-purple/15 bg-b2b-card px-4 py-2.5 text-left text-b2b-ink/50 hover:bg-b2b-bg"
       >
-        <Avatar photo={viewerPhoto} name={viewerName} size={30} />
-        <span className="text-sm text-b2b-ink/40">Write something on {destination}...</span>
+        <Avatar photo={viewerPhoto} name={viewerName} size={36} />
+        <span className="min-w-0 flex-1 truncate">Write something on {destination}...</span>
       </button>
 
       {open && (
