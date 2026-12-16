@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { WORKOUT_INTENSITY_BADGE_CLASSES, WORKOUT_INTENSITY_LABELS, WORKOUT_UNIT_LABELS } from "@/lib/labels";
+import { WORKOUT_INTENSITY_BADGE_CLASSES, WORKOUT_INTENSITY_LABELS } from "@/lib/labels";
 import type { WorkoutIntensityOption, WorkoutUnitOption } from "@/lib/validation";
 import { DeleteWorkoutButton } from "./DeleteWorkoutButton";
 import { PinButton } from "./PinButton";
@@ -39,48 +39,26 @@ export function WorkoutCard({
   showPin?: boolean;
 }) {
   return (
-    <div
-      className={`rounded-xl border bg-b2b-card p-4 ${
-        workout.isPb
-          ? "border-yellow-400 shadow-[0_0_0_1px_rgba(240,192,32,0.35),0_8px_20px_-12px_rgba(240,192,32,0.6)]"
-          : workout.pinned
-            ? "border-b2b-pink/40"
-            : "border-b2b-purple/10"
-      }`}
-    >
-      <div className="flex items-start justify-between gap-4">
-        <p className="font-semibold">
-          {workout.isPb && <span className="mr-1 text-yellow-600">★ PB</span>}
-          {workout.wodName}
+    <div className="border-b-2 border-b2b-purple/10 py-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <p className="text-sm text-b2b-ink">
+          Posted{" "}
+          <span className="font-display text-2xl text-b2b-pink-dark">
+            {workout.unit === "ROUNDS_REPS" ? `${workout.rounds}+${workout.reps}` : workout.score}
+          </span>{" "}
+          for <span className="font-semibold uppercase tracking-wide">{workout.wodName}</span>
         </p>
-        <div className="flex shrink-0 items-center gap-2">
-          <span
-            className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${WORKOUT_INTENSITY_BADGE_CLASSES[workout.intensity]}`}
-          >
-            {WORKOUT_INTENSITY_LABELS[workout.intensity]}
+        <span
+          className={`rounded-full px-2.5 py-1 text-xs font-semibold ${WORKOUT_INTENSITY_BADGE_CLASSES[workout.intensity]}`}
+        >
+          {WORKOUT_INTENSITY_LABELS[workout.intensity]}
+        </span>
+        {workout.isPb && (
+          <span className="text-sm font-semibold text-yellow-600" title="Personal best">
+            ★ PB
           </span>
-          <p className="whitespace-nowrap text-xs text-b2b-ink/40">{formatDate(workout.createdAt)}</p>
-        </div>
+        )}
       </div>
-      {workout.unit === "ROUNDS_REPS" ? (
-        <div className="mt-2.5 flex divide-x divide-b2b-purple/10">
-          <div className="flex-1 pr-4">
-            <p className="text-[10px] font-semibold uppercase tracking-wide text-b2b-ink/40">Rounds</p>
-            <p className="font-display text-2xl leading-none text-b2b-ink">{workout.rounds}</p>
-          </div>
-          <div className="flex-1 pl-4">
-            <p className="text-[10px] font-semibold uppercase tracking-wide text-b2b-ink/40">Reps</p>
-            <p className="font-display text-2xl leading-none text-b2b-ink">{workout.reps}</p>
-          </div>
-        </div>
-      ) : (
-        <>
-          <p className="mt-2.5 text-[10px] font-semibold uppercase tracking-wide text-b2b-ink/40">
-            {WORKOUT_UNIT_LABELS[workout.unit]}
-          </p>
-          <p className="font-display text-2xl leading-none text-b2b-ink">{workout.score}</p>
-        </>
-      )}
 
       {workout.description && <WorkoutDescriptionToggle description={workout.description} />}
       {workout.notes && <p className="mt-2 text-sm text-gray-700">{workout.notes}</p>}
@@ -124,11 +102,10 @@ export function WorkoutCard({
       )}
 
       <div className="mt-2 flex items-center justify-between">
-        {workout.sharedToFeed ? (
-          <span className="text-xs text-b2b-pink">Shared to feed</span>
-        ) : (
-          <span className="text-xs text-gray-400">Private</span>
-        )}
+        <span className="text-xs text-b2b-ink/40">
+          {workout.sharedToFeed ? <span className="text-b2b-pink">Shared to feed</span> : "Private"} ·{" "}
+          {formatDate(workout.createdAt)}
+        </span>
         <div className="flex items-center gap-3">
           {showPin && (
             <PinButton endpoint={`/api/workouts/${workout.id}/pin`} initialPinned={workout.pinned ?? false} />

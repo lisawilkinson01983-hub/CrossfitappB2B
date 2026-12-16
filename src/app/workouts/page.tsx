@@ -6,7 +6,6 @@ import { prisma } from "@/lib/prisma";
 import type { Prisma } from "@prisma/client";
 import { WorkoutCard } from "@/components/WorkoutCard";
 import { NavBar } from "@/components/NavBar";
-import { SectionCard } from "@/components/SectionCard";
 import { SectionOnboarding } from "@/components/SectionOnboarding";
 import { CollapsibleSearch } from "@/components/CollapsibleSearch";
 import { WORKOUT_INTENSITY_LABELS } from "@/lib/labels";
@@ -40,7 +39,7 @@ export default async function WorkoutsPage({
   ]);
 
   return (
-    <main className="mx-auto max-w-2xl px-4 pt-8 pb-28">
+    <main className="mx-auto max-w-2xl bg-b2b-bg px-4 pt-8 pb-28">
       {!currentUser?.hasSeenWorkoutsTour && (
         <SectionOnboarding
           section="workouts"
@@ -55,6 +54,7 @@ export default async function WorkoutsPage({
       )}
       <NavBar
         title="My Workouts"
+        surface="bg"
         action={
           <Link
             href="/workouts/new"
@@ -67,7 +67,6 @@ export default async function WorkoutsPage({
 
       <div className="mt-4 flex flex-col gap-6">
         <CollapsibleSearch label="Search workouts by name or notes" defaultOpen={!!q || !!intensity}>
-        <SectionCard>
           <form method="GET" className="flex flex-col gap-4">
             <div>
               <label htmlFor="q" className="sr-only">
@@ -112,16 +111,15 @@ export default async function WorkoutsPage({
               </a>
             </div>
           </form>
-        </SectionCard>
         </CollapsibleSearch>
 
-        <SectionCard>
+        <div>
           {workouts.length === 0 ? (
             <p className="text-b2b-ink/40">
               {q || intensity ? "No workouts match those filters." : "No workouts logged yet."}
             </p>
           ) : (
-            <div className="flex flex-col gap-4">
+            <div className="flex flex-col">
               {workouts.map((workout) => (
                 <WorkoutCard
                   key={workout.id}
@@ -132,7 +130,7 @@ export default async function WorkoutsPage({
               ))}
             </div>
           )}
-        </SectionCard>
+        </div>
       </div>
     </main>
   );
