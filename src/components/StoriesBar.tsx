@@ -7,6 +7,7 @@ import { CameraIcon } from "@/components/CameraIcon";
 import { StoryViewer } from "@/components/StoryViewer";
 import { StoryEditor, type StoryBase, type StoryEditorHandle, type StoryEditorOutput } from "@/components/StoryEditor";
 import { MAX_VIDEO_SECONDS, MAX_PHOTO_BYTES, MAX_PHOTO_MB } from "@/lib/media";
+import { nativeCameraAvailable, pickPhotoFromNativeLibrary } from "@/lib/nativeCamera";
 import { readVideoInfo } from "@/lib/readVideoInfo";
 import { MAX_STORY_MENTIONS, type StoryGroup } from "@/lib/stories";
 import { USER_STATUS_BADGE_CLASSES, USER_STATUS_EMOJI, USER_STATUS_LABELS } from "@/lib/labels";
@@ -66,8 +67,17 @@ export function StoriesBar({
   const [mediaError, setMediaError] = useState<string | null>(null);
   const [posting, setPosting] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const videoInputRef = useRef<HTMLInputElement>(null);
   const editorRef = useRef<StoryEditorHandle>(null);
   const [composerChoiceOpen, setComposerChoiceOpen] = useState(false);
+  // Known only once mounted in the browser (isNativePlatform() needs
+  // `window`) — starts false, same as a plain web visitor would get, and
+  // flips true right after mount if this is actually the native app shell.
+  const [isNativeApp, setIsNativeApp] = useState(false);
+
+  useEffect(() => {
+    setIsNativeApp(nativeCameraAvailable());
+  }, []);
 
   const [tagging, setTagging] = useState(false);
   const [tagQuery, setTagQuery] = useState("");
@@ -170,7 +180,10 @@ export function StoriesBar({
     const file = e.target.files?.[0];
     e.target.value = "";
     if (!file) return;
+    await handlePickedFile(file);
+  }
 
+  async function handlePickedFile(file: File) {
     setMediaError(null);
     const isVideo = file.type.startsWith("video/");
 
@@ -350,6 +363,11 @@ export function StoriesBar({
           lines up with the rest of the feed's px-4 content. */}
       <div className="-mx-1.5 flex gap-3 overflow-x-auto px-1.5 py-1.5">
         <input ref={fileInputRef} type="file" accept={MEDIA_ACCEPT} onChange={handleFileChange} className="hidden" />
+        {/* The native photo-library picker (see pickPhotoFromNativeLibrary)
+            has no "existing video" mode — this is the fallback for that one
+            case on the native app, scoped to video so at least the OS's own
+            action sheet opens pointed at video, not photos. */}
+        <input ref={videoInputRef} type="file" accept="video/mp4,video/quicktime" onChange={handleFileChange} className="hidden" />
 
         {/* A real <button> can't nest another <button> (invalid HTML —
             causes a hydration error) — the "+" badge is its own button for
@@ -591,11 +609,22 @@ export function StoriesBar({
             <div className="h-9 w-9" />
           </div>
 
-          <div className="grid flex-1 grid-cols-2 content-center gap-4 px-6 pb-24">
+          <div className="grid flex-1 grid-cols-2 content-center gap-4 px-6">
             <button
               type="button"
-              onClick={() => {
+              onClick={async () => {
                 setComposerChoiceOpen(false);
+                // On the native app this opens the photo library directly —
+                // no "Take Photo / Photo Library / Choose File" menu first.
+                // Cancelling it just closes here; it does NOT fall through
+                // to the plain picker below (that would pop a second,
+                // uninvited one right after someone deliberately backed
+                // out of the first).
+                if (nativeCameraAvailable()) {
+                  const file = await pickPhotoFromNativeLibrary();
+                  if (file) await handlePickedFile(file);
+                  return;
+                }
                 fileInputRef.current?.click();
               }}
               className="flex aspect-square flex-col items-center justify-center gap-3 border border-white/15 bg-white/5 text-white hover:bg-white/10"
@@ -612,6 +641,24 @@ export function StoriesBar({
               <span className="text-sm font-semibold">Create</span>
             </button>
           </div>
+
+          {/* The native photo-library shortcut above only ever hands back a
+              photo (Capacitor's Camera plugin has no "pick an existing
+              video" mode) — this is the one remaining way to post a video
+              there, through the OS's own picker same as every other app. */}
+          {isNativeApp && (
+            <button
+              type="button"
+              onClick={() => {
+                setComposerChoiceOpen(false);
+                videoInputRef.current?.click();
+              }}
+              className="text-center text-sm font-medium text-white/60 hover:text-white"
+              style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + 1.5rem)" }}
+            >
+              Choose a video instead
+            </button>
+          )}
         </div>
       )}
 
