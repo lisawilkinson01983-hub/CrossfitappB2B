@@ -2,8 +2,8 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 function navItemClass(active: boolean) {
-  return `flex-1 whitespace-nowrap rounded-[10px] px-2 py-2 text-center text-xs font-bold transition-colors ${
-    active ? "bg-b2b-card text-b2b-ink shadow-[0_1px_3px_rgba(0,0,0,0.12)]" : "text-b2b-ink/45 hover:text-b2b-ink/70"
+  return `flex-1 whitespace-nowrap border-b-2 px-2 py-3 text-center text-sm font-semibold transition-colors ${
+    active ? "border-b2b-pink text-b2b-pink" : "border-transparent text-b2b-ink/40 hover:text-b2b-ink/70"
   }`;
 }
 
@@ -29,7 +29,7 @@ export function EventTabs({
 }) {
   return (
     <div>
-      <div className="flex gap-1 rounded-[14px] bg-b2b-ink/[0.06] p-1">
+      <div className="flex border-b border-b2b-purple/10">
         <span className={navItemClass(true)}>Overview</span>
         {findTeamHref && (
           <Link href={findTeamHref} className={navItemClass(false)}>

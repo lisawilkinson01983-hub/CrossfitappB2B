@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { SectionCard } from "@/components/SectionCard";
 import { GalleryLightbox } from "@/components/GalleryLightbox";
 import { getEventGalleryItems } from "@/lib/gallery";
 
@@ -17,14 +16,14 @@ export async function EventGalleryEntry({ eventId, canAdd }: { eventId: string; 
   const galleryHref = `/events/${eventId}/gallery`;
 
   return (
-    <SectionCard
-      title={
-        <Link href={galleryHref} className="hover:underline">
-          📷 Event Gallery{items.length > 0 ? ` · ${items.length}` : ""}
-        </Link>
-      }
-      action={
-        canAdd ? (
+    <section className="border-b-2 border-b2b-purple/10 pb-4">
+      <div className="mb-3 flex items-center justify-between">
+        <h2 className="text-xs font-semibold uppercase tracking-wider text-b2b-ink/50">
+          <Link href={galleryHref} className="hover:underline">
+            📷 Event Gallery{items.length > 0 ? ` · ${items.length}` : ""}
+          </Link>
+        </h2>
+        {canAdd ? (
           <Link href={`${galleryHref}?add=1`} className="text-sm text-b2b-pink underline">
             Add photos
           </Link>
@@ -34,9 +33,8 @@ export async function EventGalleryEntry({ eventId, canAdd }: { eventId: string; 
               See all
             </Link>
           )
-        )
-      }
-    >
+        )}
+      </div>
       {items.length === 0 ? (
         <p className="text-b2b-ink/40">
           No photos yet — {canAdd ? "add the first one, or they'll" : "they'll"} show up here whenever someone tags
@@ -45,6 +43,6 @@ export async function EventGalleryEntry({ eventId, canAdd }: { eventId: string; 
       ) : (
         <GalleryLightbox items={preview} layout="grid" columns={4} tight />
       )}
-    </SectionCard>
+    </section>
   );
 }

@@ -140,7 +140,7 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
   const overviewContent = (
     <div className="flex flex-col gap-4">
       {(event.description || categoryTags.length > 0) && (
-        <div className="flex flex-col gap-3 rounded-[18px] bg-b2b-card p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_12px_26px_-18px_rgba(35,34,35,0.35)]">
+        <div className="flex flex-col gap-3 border-b-2 border-b2b-purple/10 pb-4">
           {event.description && <CollapsibleText text={event.description} className="text-sm text-b2b-ink/70" />}
 
           {categoryTags.length > 0 && (
@@ -176,8 +176,8 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
   );
 
   return (
-    <main className="mx-auto max-w-2xl px-4 pt-8 pb-28">
-      <NavBar />
+    <main className="mx-auto max-w-2xl bg-b2b-bg px-4 pt-8 pb-28">
+      <NavBar surface="bg" />
 
       <div className="relative -mx-4 mt-6 h-[260px] overflow-hidden sm:-mx-0 sm:rounded-2xl">
         <div className="absolute inset-0 bg-b2b-ink" style={event.photo ? undefined : NO_PHOTO_PATTERN}>
@@ -297,11 +297,8 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
 
         {showAskAgain && <AskMeAgainLink eventId={event.id} />}
 
-        <div className={`grid gap-2 ${isPrivateSocial ? "grid-cols-2" : "grid-cols-4"}`}>
-          <Link
-            href={`/events/${event.id}/participants`}
-            className="flex flex-col items-center gap-0.5 rounded-[14px] bg-b2b-card py-2.5 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_8px_16px_-14px_rgba(35,34,35,0.3)] hover:shadow-[0_1px_2px_rgba(0,0,0,0.04),0_8px_16px_-14px_rgba(184,132,42,0.5)]"
-          >
+        <div className="flex border-y border-b2b-purple/10 py-3">
+          <Link href={`/events/${event.id}/participants`} className="flex flex-1 flex-col items-center gap-0.5">
             <span className={`font-display text-2xl ${event.participants.length === 0 ? "text-b2b-ink/30" : "text-b2b-pink"}`}>
               {event.participants.length}
             </span>
@@ -309,36 +306,34 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
               {isPrivateSocial ? "Attendees" : "Athletes"}
             </span>
           </Link>
-          <Link
-            href={`/events/${event.id}/interested`}
-            className="flex flex-col items-center gap-0.5 rounded-[14px] bg-b2b-card py-2.5 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_8px_16px_-14px_rgba(35,34,35,0.3)] hover:shadow-[0_1px_2px_rgba(0,0,0,0.04),0_8px_16px_-14px_rgba(184,132,42,0.5)]"
-          >
+          <div className="w-px bg-b2b-purple/10" />
+          <Link href={`/events/${event.id}/interested`} className="flex flex-1 flex-col items-center gap-0.5">
             <span className={`font-display text-2xl ${event._count.interests === 0 ? "text-b2b-ink/30" : "text-b2b-pink"}`}>
               {event._count.interests}
             </span>
             <span className="text-[10px] font-semibold uppercase tracking-wide text-b2b-ink/45">Interested</span>
           </Link>
           {!isPrivateSocial && (
-            <Link
-              href={`/events/${event.id}/teams`}
-              className="flex flex-col items-center gap-0.5 rounded-[14px] bg-b2b-card py-2.5 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_8px_16px_-14px_rgba(35,34,35,0.3)] hover:shadow-[0_1px_2px_rgba(0,0,0,0.04),0_8px_16px_-14px_rgba(184,132,42,0.5)]"
-            >
-              <span className={`font-display text-2xl ${event._count.teams === 0 ? "text-b2b-ink/30" : "text-b2b-pink"}`}>
-                {event._count.teams}
-              </span>
-              <span className="text-[10px] font-semibold uppercase tracking-wide text-b2b-ink/45">Teams</span>
-            </Link>
+            <>
+              <div className="w-px bg-b2b-purple/10" />
+              <Link href={`/events/${event.id}/teams`} className="flex flex-1 flex-col items-center gap-0.5">
+                <span className={`font-display text-2xl ${event._count.teams === 0 ? "text-b2b-ink/30" : "text-b2b-pink"}`}>
+                  {event._count.teams}
+                </span>
+                <span className="text-[10px] font-semibold uppercase tracking-wide text-b2b-ink/45">Teams</span>
+              </Link>
+            </>
           )}
           {!isPrivateSocial && (
-            <Link
-              href={`/events/${event.id}/results`}
-              className="flex flex-col items-center gap-0.5 rounded-[14px] bg-b2b-card py-2.5 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_8px_16px_-14px_rgba(35,34,35,0.3)] hover:shadow-[0_1px_2px_rgba(0,0,0,0.04),0_8px_16px_-14px_rgba(184,132,42,0.5)]"
-            >
-              <span className={`font-display text-2xl ${event._count.results === 0 ? "text-b2b-ink/30" : "text-b2b-pink"}`}>
-                {event._count.results}
-              </span>
-              <span className="text-[10px] font-semibold uppercase tracking-wide text-b2b-ink/45">Results</span>
-            </Link>
+            <>
+              <div className="w-px bg-b2b-purple/10" />
+              <Link href={`/events/${event.id}/results`} className="flex flex-1 flex-col items-center gap-0.5">
+                <span className={`font-display text-2xl ${event._count.results === 0 ? "text-b2b-ink/30" : "text-b2b-pink"}`}>
+                  {event._count.results}
+                </span>
+                <span className="text-[10px] font-semibold uppercase tracking-wide text-b2b-ink/45">Results</span>
+              </Link>
+            </>
           )}
         </div>
 
