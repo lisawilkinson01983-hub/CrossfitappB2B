@@ -89,31 +89,35 @@ export default async function MessagesPage() {
     .sort((a, b) => b.sortAt.getTime() - a.sortAt.getTime());
 
   return (
-    <main className="mx-auto max-w-2xl px-4 pt-8 pb-28">
-      <NavBar />
-      <div className="mt-6 flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Messages</h1>
-        <Link
-          href="/messages/new"
-          className="rounded bg-b2b-pink px-3 py-1.5 text-sm font-medium text-white hover:bg-b2b-pink-dark"
-        >
-          New message
-        </Link>
+    <main className="mx-auto max-w-2xl bg-b2b-bg pt-8 pb-28">
+      <div className="px-4">
+        <NavBar surface="bg" />
+        <div className="mt-6 flex items-center justify-between">
+          <h1 className="text-2xl font-bold">Messages</h1>
+          <Link
+            href="/messages/new"
+            className="rounded bg-b2b-pink px-3 py-1.5 text-sm font-medium text-white hover:bg-b2b-pink-dark"
+          >
+            New message
+          </Link>
+        </div>
+
+        {rows.length === 0 && (
+          <p className="mt-6 text-b2b-ink/50">
+            No conversations yet — start one with the button above, or message someone from their profile.
+          </p>
+        )}
+        {rows.length > 0 && (
+          <p className="mt-4 text-xs text-b2b-ink/40">Swipe a conversation left to remove it from your inbox.</p>
+        )}
       </div>
 
-      {rows.length === 0 ? (
-        <p className="mt-6 text-b2b-ink/50">
-          No conversations yet — start one with the button above, or message someone from their profile.
-        </p>
-      ) : (
-        <>
-          <p className="mt-4 text-xs text-b2b-ink/40">Swipe a conversation left to remove it from your inbox.</p>
-          <div className="mt-2 flex flex-col gap-2">
-            {rows.map((row) => (
-              <ConversationRow key={row.id} row={row} />
-            ))}
-          </div>
-        </>
+      {rows.length > 0 && (
+        <div className="mt-2 flex flex-col">
+          {rows.map((row) => (
+            <ConversationRow key={row.id} row={row} />
+          ))}
+        </div>
       )}
     </main>
   );

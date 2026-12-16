@@ -86,7 +86,7 @@ export function ConversationRow({ row }: { row: ConversationRowData }) {
   if (removed) return null;
 
   return (
-    <div className="relative overflow-hidden rounded-xl">
+    <div className="relative overflow-hidden">
       <div className="absolute inset-y-0 right-0 flex">
         <button
           type="button"
@@ -110,7 +110,7 @@ export function ConversationRow({ row }: { row: ConversationRowData }) {
           if (e.key === "Enter") router.push(`/messages/${row.id}`);
         }}
         style={{ transform: `translateX(${offset}px)`, transition: dragging ? "none" : "transform 150ms ease-out" }}
-        className="relative flex cursor-pointer touch-pan-y items-center gap-3 border border-b2b-purple/10 bg-b2b-card p-3"
+        className="relative flex cursor-pointer touch-pan-y items-center gap-3 border-b-2 border-b2b-purple/10 bg-b2b-bg px-4 py-3"
       >
         {row.isGroup ? (
           row.photo ? (
