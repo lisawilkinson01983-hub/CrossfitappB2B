@@ -423,7 +423,7 @@ export function PersonalInfoForm({ initial, gymOptions }: { initial: Initial; gy
               ✓ <span className="font-medium">Verified</span> as the owner/manager of this affiliate.
             </p>
           ) : (
-            <label className="flex items-start gap-2 text-sm text-gray-700">
+            <label className="flex items-start gap-2 text-sm text-b2b-ink/70">
               <input
                 type="checkbox"
                 checked={verificationRequested}

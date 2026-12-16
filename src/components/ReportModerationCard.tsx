@@ -72,7 +72,7 @@ export function ReportModerationCard({ report }: { report: ReportModerationData 
           ({report.reportedUser.email})
         </span>
         {report.reportedUser.suspendedAt && (
-          <span className="rounded-full bg-gray-200 px-2 py-0.5 text-xs text-gray-700">Suspended</span>
+          <span className="rounded-full bg-b2b-ink/10 px-2 py-0.5 text-xs text-b2b-ink/70">Suspended</span>
         )}
       </div>
 

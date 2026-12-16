@@ -151,7 +151,7 @@ export function SignupForm({ inviteOnly }: { inviteOnly: boolean }) {
       </div>
 
       <div className="flex flex-col gap-2">
-        <label className="flex items-start gap-2 text-sm text-gray-700">
+        <label className="flex items-start gap-2 text-sm text-b2b-ink/70">
           <input
             type="checkbox"
             checked={confirmedAge}
@@ -160,7 +160,7 @@ export function SignupForm({ inviteOnly }: { inviteOnly: boolean }) {
           />
           I confirm I'm at least 18 years old.
         </label>
-        <label className="flex items-start gap-2 text-sm text-gray-700">
+        <label className="flex items-start gap-2 text-sm text-b2b-ink/70">
           <input
             type="checkbox"
             checked={agreedToTerms}

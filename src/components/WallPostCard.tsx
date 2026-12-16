@@ -379,7 +379,7 @@ export function WallPostCard({ post, isWallOwner }: { post: WallPostCardData; is
           <div className="text-sm">
             <p>
               <span className="font-semibold">{comment.author.name}</span>{" "}
-              {comment.text && <MentionText text={comment.text} className="text-gray-800" />}
+              {comment.text && <MentionText text={comment.text} className="text-b2b-ink/80" />}
             </p>
             {comment.gifUrl && (
               // eslint-disable-next-line @next/next/no-img-element -- external, unsized GIF from Tenor

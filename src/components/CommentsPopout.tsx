@@ -367,7 +367,7 @@ export function CommentsPopout({
           <div className="text-sm">
             <p className="break-words">
               <span className="font-semibold">{comment.author.name}</span>{" "}
-              {comment.text && <MentionText text={comment.text} className="text-gray-800" />}
+              {comment.text && <MentionText text={comment.text} className="text-b2b-ink/80" />}
             </p>
             {comment.gifUrl && (
               // eslint-disable-next-line @next/next/no-img-element
