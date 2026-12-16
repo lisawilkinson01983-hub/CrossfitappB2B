@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { Avatar } from "@/components/Avatar";
-import { SectionCard } from "@/components/SectionCard";
 import { SearchFilters } from "@/components/SearchFilters";
 import { distanceMiles, ensureUserAreaCoords, ensureEventCoords, DISTANCE_RANGES } from "@/lib/geocode";
 import { eventVisibilityWhere } from "@/lib/eventVisibility";
@@ -237,7 +236,7 @@ export async function TeammatesSearch({
         />
       )}
 
-      <SectionCard>
+      <div className="border-b-2 border-b2b-purple/10 pb-5">
         <form method="GET" className="flex flex-col gap-4">
           <input type="hidden" name="view" value="teammates" />
           <p className="text-sm text-b2b-ink/60">
@@ -355,7 +354,7 @@ export async function TeammatesSearch({
             )}
           </div>
         </form>
-      </SectionCard>
+      </div>
 
       {visible.length === 0 ? (
         <p className="text-b2b-ink/50">No open teammate requests match those filters right now.</p>

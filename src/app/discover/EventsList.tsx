@@ -3,7 +3,6 @@ import Image from "next/image";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { EventEngagementButtons } from "@/components/EventEngagementButtons";
-import { SectionCard } from "@/components/SectionCard";
 import { distanceMiles, ensureUserAreaCoords, ensureEventCoords, DISTANCE_RANGES } from "@/lib/geocode";
 import { formatEventDate } from "@/lib/eventDate";
 import { SearchSuggestInput } from "@/components/SearchSuggestInput";
@@ -159,7 +158,6 @@ export async function EventsList({
       <div className="flex items-center gap-2 border-b border-gray-200 pb-0.5">
         <DiscoverTabs active="events" />
         <CollapsibleSearch label="Search events by name or area" defaultOpen={!!q || activeFilterCount > 0} variant="icon">
-        <SectionCard>
         <form method="GET" className="flex flex-col gap-4">
           <input type="hidden" name="view" value="events" />
           <div>
@@ -312,7 +310,6 @@ export async function EventsList({
           Can't find an event? Click "Create Event" to add it to the listings (subject to review). Please
           check the event hasn't already been created to avoid duplication.
         </p>
-      </SectionCard>
       </CollapsibleSearch>
       </div>
 

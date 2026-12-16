@@ -2,7 +2,6 @@ import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { AFFILIATE_GYMS } from "@/lib/gyms";
 import { ensureGymPage } from "@/lib/gymPages";
-import { SectionCard } from "@/components/SectionCard";
 import { DISTANCE_RANGES, distanceMiles, ensureUserAreaCoords, geocode } from "@/lib/geocode";
 import { SearchSuggestInput } from "@/components/SearchSuggestInput";
 import { SearchFilters } from "@/components/SearchFilters";
@@ -216,7 +215,6 @@ export async function AffiliatesList({
       <div className="flex items-center gap-2 border-b border-gray-200 pb-0.5">
         <DiscoverTabs active="affiliates" />
         <CollapsibleSearch label="Search by gym name or area" defaultOpen={!!q || activeFilterCount > 0} variant="icon">
-        <SectionCard>
         <form method="GET" className="flex flex-col gap-4">
           <input type="hidden" name="view" value="affiliates" />
           <div>
@@ -294,7 +292,6 @@ export async function AffiliatesList({
           Can't find your affiliate? Click "Add Affiliate" to add it to the listings (subject to review). Please
           check the affiliate hasn't already been added to avoid duplication.
         </p>
-      </SectionCard>
       </CollapsibleSearch>
       </div>
 

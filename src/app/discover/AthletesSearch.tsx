@@ -13,7 +13,6 @@ import {
 } from "@/lib/labels";
 import { UNAFFILIATED } from "@/lib/gyms";
 import { DISTANCE_RANGES, distanceMiles, ensureUserAreaCoords } from "@/lib/geocode";
-import { SectionCard } from "@/components/SectionCard";
 import { SearchFilters } from "@/components/SearchFilters";
 import { CollapsibleSearch } from "@/components/CollapsibleSearch";
 import { DiscoverTabs } from "@/components/DiscoverTabs";
@@ -164,7 +163,6 @@ export async function AthletesSearch({
       <div className="flex items-center gap-2 border-b border-gray-200 pb-0.5">
         <DiscoverTabs active="athletes" />
         <CollapsibleSearch label="Search athletes by name" defaultOpen={!!q || activeFilterCount > 0} variant="icon">
-        <SectionCard>
       <form method="GET" className="flex flex-col gap-4">
         <input type="hidden" name="view" value="athletes" />
         <div>
@@ -314,7 +312,6 @@ export async function AthletesSearch({
           </Link>
         </div>
       </form>
-      </SectionCard>
       </CollapsibleSearch>
       </div>
 

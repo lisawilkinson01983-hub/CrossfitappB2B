@@ -38,7 +38,7 @@ export default async function DiscoverPage({
   });
 
   return (
-    <main className="mx-auto max-w-2xl px-4 pt-8 pb-28">
+    <main className="mx-auto max-w-2xl bg-b2b-bg px-4 pt-8 pb-28">
       {!currentUser?.hasSeenDiscoverTour && (
         <SectionOnboarding
           section="discover"
@@ -51,7 +51,7 @@ export default async function DiscoverPage({
           ]}
         />
       )}
-      <NavBar title="Discover" />
+      <NavBar title="Discover" surface="bg" />
 
       {/* Each tab renders its own DiscoverTabs row (see that component) —
           sharing one row with its own search-icon trigger, rather than this
