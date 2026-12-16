@@ -341,8 +341,13 @@ export function StoriesBar({
           extends past its own box on every side, and `overflow-x-auto` here
           forces the browser to also start clipping the y-axis (a standard
           CSS quirk — one non-visible axis makes the other "auto" too), which
-          otherwise crops the top of every ring a few pixels short. */}
-      <div className="flex gap-3 overflow-x-auto py-1.5">
+          otherwise crops the top of every ring a few pixels short. Same
+          reasoning on x: px- keeps the first/last ring from being clipped
+          by the scroll container's own edge, and gives the last avatar
+          breathing room instead of looking cut off flush against the
+          screen edge. The matching -mx- cancels it out so the row still
+          lines up with the rest of the feed's px-4 content. */}
+      <div className="-mx-1.5 flex gap-3 overflow-x-auto px-1.5 py-1.5">
         <input ref={fileInputRef} type="file" accept={MEDIA_ACCEPT} onChange={handleFileChange} className="hidden" />
 
         {/* A real <button> can't nest another <button> (invalid HTML —

@@ -61,6 +61,20 @@ export async function NavBar({
 
   return (
     <>
+      {/* <body>'s own safe-area padding is always painted with its own
+          fixed bg-b2b-page, and every page's <main> sits below it with its
+          own pt-* on top of that — so on a "bg" (white) page, the literal
+          notch/status-bar strip at the very top of the screen is body's
+          beige, not main's white, no matter what the sticky bar below does
+          to its own margins (it only reaches down to where <main>'s own
+          padding starts, never up into body's). Paint that strip directly,
+          pinned to the real viewport edge so it's right regardless of
+          scroll position or any particular page's own top padding. */}
+      <div
+        aria-hidden
+        className={`fixed inset-x-0 top-0 z-30 ${surface === "bg" ? "bg-b2b-bg" : "bg-b2b-page"}`}
+        style={{ height: "env(safe-area-inset-top)" }}
+      />
       {/* Sticky so the logo/notifications/messages/settings row — and, where
           a page passes `title`, its own heading (plus an optional primary
           action alongside it) right under it — stay on screen while the
