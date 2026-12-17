@@ -24,7 +24,12 @@ export type RecentMediaItem = { id: string; thumbnailDataUrl: string };
 
 type RecentMediaPlugin = {
   list(options: { limit: number }): Promise<{ items: RecentMediaItem[]; authorized: boolean }>;
-  getOriginal(options: { id: string }): Promise<{ dataUrl: string; mimeType: string }>;
+  // A native file path, not a data: URL — a full-resolution photo's bytes
+  // are too large to hand back reliably as a plain string over the plugin
+  // bridge, so the native side writes it to a temp file instead (see
+  // RecentMediaPlugin.swift / .java) and this is turned into a fetchable
+  // URL below via Capacitor.convertFileSrc.
+  getOriginal(options: { id: string }): Promise<{ path: string; mimeType: string }>;
 };
 
 function recentMediaPlugin(): RecentMediaPlugin | null {
@@ -57,8 +62,10 @@ export async function getRecentPhotoFile(id: string): Promise<File | null> {
   const plugin = recentMediaPlugin();
   if (!plugin) return null;
   try {
-    const { dataUrl, mimeType } = await plugin.getOriginal({ id });
-    const res = await fetch(dataUrl);
+    const { path, mimeType } = await plugin.getOriginal({ id });
+    const cap = (window as unknown as { Capacitor?: { convertFileSrc?: (path: string) => string } }).Capacitor;
+    const src = cap?.convertFileSrc ? cap.convertFileSrc(path) : path;
+    const res = await fetch(src);
     const blob = await res.blob();
     const ext = mimeType.split("/")[1] ?? "jpg";
     return new File([blob], `story.${ext}`, { type: mimeType || blob.type });

@@ -100,10 +100,20 @@ public class RecentMediaPlugin: CAPPlugin, CAPBridgedPlugin {
                 call.reject("Could not load that photo")
                 return
             }
-            call.resolve([
-                "dataUrl": "data:image/jpeg;base64,\(data.base64EncodedString())",
-                "mimeType": "image/jpeg"
-            ])
+            // A full-resolution photo as base64 can be several MB — too big
+            // to hand back as a plain JSON string over the plugin bridge
+            // reliably (that's what made this silently fail before). Write
+            // it to a temp file instead and hand back its path; the JS side
+            // turns that into a fetchable URL via Capacitor.convertFileSrc,
+            // same as the stock Camera plugin's own "uri" result does.
+            let tmpURL = FileManager.default.temporaryDirectory
+                .appendingPathComponent("recent-media-\(UUID().uuidString).jpg")
+            do {
+                try data.write(to: tmpURL)
+                call.resolve(["path": tmpURL.path, "mimeType": "image/jpeg"])
+            } catch {
+                call.reject("Could not save that photo")
+            }
         }
     }
 }

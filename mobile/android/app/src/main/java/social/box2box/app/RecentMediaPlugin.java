@@ -19,8 +19,11 @@ import com.getcapacitor.annotation.PermissionCallback;
 import com.getcapacitor.PermissionState;
 
 import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.UUID;
 
 /**
  * Reads the device's own recent photos so the story composer can show them
@@ -180,10 +183,20 @@ public class RecentMediaPlugin extends Plugin {
 
             String mimeType = resolver.getType(uri);
             if (mimeType == null) mimeType = "image/jpeg";
-            String base64 = Base64.encodeToString(buffer.toByteArray(), Base64.NO_WRAP);
+
+            // A full-resolution photo's bytes can be several MB — too big to
+            // hand back as a plain JSON/base64 string over the plugin bridge
+            // reliably (that's what made this silently fail before). Write
+            // it to a cache file instead and hand back its path; the JS side
+            // turns that into a fetchable URL via Capacitor.convertFileSrc,
+            // same as the stock Camera plugin's own "uri" result does.
+            File outFile = new File(getContext().getCacheDir(), "recent-media-" + UUID.randomUUID() + ".jpg");
+            try (FileOutputStream fos = new FileOutputStream(outFile)) {
+                fos.write(buffer.toByteArray());
+            }
 
             JSObject ret = new JSObject();
-            ret.put("dataUrl", "data:" + mimeType + ";base64," + base64);
+            ret.put("path", outFile.getAbsolutePath());
             ret.put("mimeType", mimeType);
             call.resolve(ret);
         } catch (IOException | SecurityException e) {

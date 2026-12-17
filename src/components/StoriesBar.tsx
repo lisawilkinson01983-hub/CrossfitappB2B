@@ -636,6 +636,8 @@ export function StoriesBar({
             <div className="h-9 w-9" />
           </div>
 
+          {mediaError && <p className="px-6 pb-2 text-center text-sm text-red-400">{mediaError}</p>}
+
           <div
             className={`grid shrink-0 grid-cols-2 gap-4 px-6 ${hasRecentsGrid ? "pb-4" : "flex-1 content-center"}`}
           >
