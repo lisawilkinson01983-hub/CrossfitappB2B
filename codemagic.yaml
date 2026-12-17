@@ -25,6 +25,12 @@ workflows:
       vars:
         # App Store Connect → the app → App Information → Apple ID (numeric).
         APP_STORE_APPLE_ID: "6833060624"
+        # Works around altool error 19 ("Unable to find Apple ID for Bundle
+        # ID ... Cannot determine the Apple ID from Bundle ID") on brand-new
+        # apps / Xcode 26+: tells altool the Apple ID directly instead of
+        # looking it up from the bundle ID. Codemagic's publish step passes
+        # this straight through to every altool call it makes.
+        APP_STORE_CONNECT_ALTOOL_ADDITIONAL_ARGUMENTS: "--apple-id 6833060624"
       node: 22
       xcode: latest
     scripts:
