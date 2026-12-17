@@ -229,15 +229,28 @@ export function StoriesBar({
   }
 
   async function pickRecentPhoto(id: string) {
+    alert(`DEBUG: pickRecentPhoto called for id=${id}`);
     setPickingRecentId(id);
     const result = await getRecentPhotoFile(id);
     setPickingRecentId(null);
+    // TEMPORARY diagnostic — a real device has silently failed past this
+    // exact point three times in a row with no error ever surfacing in the
+    // UI, and there's no console/devtools access to this app's WebView
+    // without a Mac. A native alert() bypasses React/rendering entirely, so
+    // it's the one thing guaranteed to show up regardless of what's wrong.
+    // Remove once the real cause is confirmed.
+    alert(
+      "error" in result
+        ? `DEBUG result: ERROR = ${result.error}`
+        : `DEBUG result: OK, file name=${result.file.name} size=${result.file.size} type=${result.file.type}`
+    );
     if ("error" in result) {
       setMediaError(`Couldn't load that photo (${result.error})`);
       return;
     }
     setComposerChoiceOpen(false);
     await handlePickedFile(result.file);
+    alert("DEBUG: handlePickedFile finished");
   }
 
   function cancelPending() {
