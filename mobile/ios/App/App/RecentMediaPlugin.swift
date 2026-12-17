@@ -84,6 +84,29 @@ public class RecentMediaPlugin: CAPPlugin, CAPBridgedPlugin {
         options.deliveryMode = .highQualityFormat
         options.isNetworkAccessAllowed = true // iCloud-only photos need downloading first
 
+        // A story only ever gets flattened down to 1080x1920 (see
+        // StoryEditor.tsx's OUTPUT_W/OUTPUT_H) — asking PhotoKit for the
+        // asset's full original resolution (often 4000px+ on a modern
+        // iPhone) wastes time and, as a base64 string handed back through
+        // the plugin bridge, was large enough (several MB) to fail
+        // silently. 2160 on the long edge is twice the output resolution,
+        // comfortably more than this ever needs.
+        let targetSize = CGSize(width: 2160, height: 2160)
+
+        var didRespond = false
+        let respondOnce: (Bool, () -> Void) -> Void = { shouldRun, body in
+            guard shouldRun, !didRespond else { return }
+            didRespond = true
+            body()
+        }
+
+        // iCloud-only photos can take a while to download — rather than hang
+        // indefinitely with no feedback, give up after a while with a clear
+        // error instead of leaving the caller waiting forever.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 20) {
+            respondOnce(true) { call.reject("That photo is taking too long to download") }
+        }
+
         // requestImage (not the raw asset data) deliberately — PhotoKit hands
         // back an already-upright UIImage regardless of the original's own
         // EXIF orientation, so there's no separate rotation-correction step
@@ -92,27 +115,20 @@ public class RecentMediaPlugin: CAPPlugin, CAPBridgedPlugin {
         // need to deal with).
         PHImageManager.default().requestImage(
             for: asset,
-            targetSize: PHImageManagerMaximumSize,
+            targetSize: targetSize,
             contentMode: .aspectFit,
             options: options
-        ) { image, _ in
-            guard let image = image, let data = image.jpegData(compressionQuality: 0.9) else {
-                call.reject("Could not load that photo")
-                return
-            }
-            // A full-resolution photo as base64 can be several MB — too big
-            // to hand back as a plain JSON string over the plugin bridge
-            // reliably (that's what made this silently fail before). Write
-            // it to a temp file instead and hand back its path; the JS side
-            // turns that into a fetchable URL via Capacitor.convertFileSrc,
-            // same as the stock Camera plugin's own "uri" result does.
-            let tmpURL = FileManager.default.temporaryDirectory
-                .appendingPathComponent("recent-media-\(UUID().uuidString).jpg")
-            do {
-                try data.write(to: tmpURL)
-                call.resolve(["path": tmpURL.path, "mimeType": "image/jpeg"])
-            } catch {
-                call.reject("Could not save that photo")
+        ) { image, info in
+            respondOnce(true) {
+                guard let image = image, let data = image.jpegData(compressionQuality: 0.9) else {
+                    let reason = (info?[PHImageErrorKey] as? NSError)?.localizedDescription
+                    call.reject(reason ?? "Could not load that photo")
+                    return
+                }
+                call.resolve([
+                    "dataUrl": "data:image/jpeg;base64,\(data.base64EncodedString())",
+                    "mimeType": "image/jpeg"
+                ])
             }
         }
     }

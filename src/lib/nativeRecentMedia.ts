@@ -24,12 +24,7 @@ export type RecentMediaItem = { id: string; thumbnailDataUrl: string };
 
 type RecentMediaPlugin = {
   list(options: { limit: number }): Promise<{ items: RecentMediaItem[]; authorized: boolean }>;
-  // A native file path, not a data: URL — a full-resolution photo's bytes
-  // are too large to hand back reliably as a plain string over the plugin
-  // bridge, so the native side writes it to a temp file instead (see
-  // RecentMediaPlugin.swift / .java) and this is turned into a fetchable
-  // URL below via Capacitor.convertFileSrc.
-  getOriginal(options: { id: string }): Promise<{ path: string; mimeType: string }>;
+  getOriginal(options: { id: string }): Promise<{ dataUrl: string; mimeType: string }>;
 };
 
 function recentMediaPlugin(): RecentMediaPlugin | null {
@@ -57,19 +52,24 @@ export async function listRecentPhotos(limit = 30): Promise<RecentMediaItem[]> {
   }
 }
 
-/** Fetches one previously-listed photo at full quality and returns it as a File, ready to hand to the story editor — null if it couldn't be read (deleted since the list was fetched, etc). */
-export async function getRecentPhotoFile(id: string): Promise<File | null> {
+/**
+ * Fetches one previously-listed photo at (a capped) full quality and returns
+ * it as a File, ready to hand to the story editor. Returns the underlying
+ * failure reason rather than swallowing it — this path has already broken
+ * silently once, so if it does again, whatever the native side rejected
+ * with should actually reach the screen (see StoriesBar's pickRecentPhoto)
+ * instead of just bouncing back with no explanation.
+ */
+export async function getRecentPhotoFile(id: string): Promise<{ file: File } | { error: string }> {
   const plugin = recentMediaPlugin();
-  if (!plugin) return null;
+  if (!plugin) return { error: "Native photo access isn't available here" };
   try {
-    const { path, mimeType } = await plugin.getOriginal({ id });
-    const cap = (window as unknown as { Capacitor?: { convertFileSrc?: (path: string) => string } }).Capacitor;
-    const src = cap?.convertFileSrc ? cap.convertFileSrc(path) : path;
-    const res = await fetch(src);
+    const { dataUrl, mimeType } = await plugin.getOriginal({ id });
+    const res = await fetch(dataUrl);
     const blob = await res.blob();
     const ext = mimeType.split("/")[1] ?? "jpg";
-    return new File([blob], `story.${ext}`, { type: mimeType || blob.type });
-  } catch {
-    return null;
+    return { file: new File([blob], `story.${ext}`, { type: mimeType || blob.type }) };
+  } catch (err) {
+    return { error: err instanceof Error ? err.message : "Unknown error" };
   }
 }

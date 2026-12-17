@@ -230,14 +230,14 @@ export function StoriesBar({
 
   async function pickRecentPhoto(id: string) {
     setPickingRecentId(id);
-    const file = await getRecentPhotoFile(id);
+    const result = await getRecentPhotoFile(id);
     setPickingRecentId(null);
-    if (!file) {
-      setMediaError("Couldn't load that photo — please try another");
+    if ("error" in result) {
+      setMediaError(`Couldn't load that photo (${result.error})`);
       return;
     }
     setComposerChoiceOpen(false);
-    await handlePickedFile(file);
+    await handlePickedFile(result.file);
   }
 
   function cancelPending() {
