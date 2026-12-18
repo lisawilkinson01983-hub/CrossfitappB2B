@@ -209,7 +209,10 @@ export const StoryEditor = forwardRef<StoryEditorHandle, { base: StoryBase; init
     const observer = new ResizeObserver(([entry]) => setPanelHeight(entry.contentRect.height));
     observer.observe(el);
     return () => observer.disconnect();
-  }, [selectedId]);
+    // The compact (editing) and full (selected-only) panels are different
+    // DOM nodes sharing this one ref — switching between them needs a
+    // fresh observer on whichever one just mounted.
+  }, [selectedId, editingId]);
 
   useEffect(() => {
     ensureStoryFontsLoaded().then(() => setFontsReady(true));
@@ -576,7 +579,54 @@ export const StoryEditor = forwardRef<StoryEditorHandle, { base: StoryBase; init
         </div>
       )}
 
-      {selected && (
+      {/* While actively typing, only a compact row shows (font + align +
+          delete) — the full color/box/border panel below is a lot taller,
+          and combined with the keyboard it could leave nowhere clear for
+          the text itself to sit. The full panel comes back the moment you
+          tap away (still selected, keyboard gone) — same as Instagram,
+          which also keeps its on-screen toolbar minimal while the keyboard
+          is up. */}
+      {selected && editingId === selected.id && (
+        <div
+          ref={panelRef}
+          className="absolute inset-x-0 bottom-0 flex items-center gap-2 bg-gradient-to-t from-black/80 via-black/55 to-transparent px-4 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] pt-10 transition-transform"
+          style={{ transform: `translateY(-${keyboardOffset}px)` }}
+        >
+          <div className="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto pb-0.5">
+            {STORY_FONTS.map((f) => (
+              <button
+                key={f.key}
+                type="button"
+                onClick={() => updateSelected({ fontKey: f.key })}
+                className={`shrink-0 rounded-full px-3 py-1.5 text-sm ${
+                  selected.fontKey === f.key ? "bg-white text-gray-900" : "bg-white/10 text-white hover:bg-white/20"
+                }`}
+                style={{ fontFamily: `"${f.family}"`, fontWeight: f.cssWeight }}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
+          <div className="flex shrink-0 items-center gap-1">
+            {(["left", "center", "right"] as const).map((a) => (
+              <button
+                key={a}
+                type="button"
+                onClick={() => updateSelected({ align: a })}
+                aria-label={`Align ${a}`}
+                aria-pressed={selected.align === a}
+                className={`flex h-7 w-7 items-center justify-center rounded-full ${
+                  selected.align === a ? "bg-white text-gray-900" : "bg-white/10 text-white hover:bg-white/20"
+                }`}
+              >
+                <AlignIcon align={a} />
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {selected && editingId !== selected.id && (
         <div
           ref={panelRef}
           className="absolute inset-x-0 bottom-0 flex flex-col gap-2 bg-gradient-to-t from-black/80 via-black/55 to-transparent px-4 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] pt-10 transition-transform"
