@@ -168,7 +168,26 @@ export const StoryEditor = forwardRef<StoryEditorHandle, { base: StoryBase; init
   const gestureRef = useRef<Gesture | null>(null);
   const mediaUrl = useRef<string | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+  const panelRef = useRef<HTMLDivElement | null>(null);
   const keyboardOffset = useKeyboardOffset(!!editingId);
+  // Measured rather than guessed: the floating font/style panel's own
+  // height varies with what it's showing (e.g. the opacity slider only
+  // appears once a box background color is set), and a fixed estimate for
+  // "how far above the keyboard is clear" was wrong on a real device with
+  // a taller keyboard + predictive-text suggestion bar than assumed —
+  // measuring it directly is the only way to reliably clear it.
+  const [panelHeight, setPanelHeight] = useState(0);
+
+  useEffect(() => {
+    const el = panelRef.current;
+    if (!el) {
+      setPanelHeight(0);
+      return;
+    }
+    const observer = new ResizeObserver(([entry]) => setPanelHeight(entry.contentRect.height));
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [selectedId]);
 
   useEffect(() => {
     ensureStoryFontsLoaded().then(() => setFontsReady(true));
@@ -381,7 +400,11 @@ export const StoryEditor = forwardRef<StoryEditorHandle, { base: StoryBase; init
                 key={box.id}
                 onClick={(e) => e.stopPropagation()}
                 className="absolute left-1/2 -translate-x-1/2 whitespace-pre-wrap break-words px-2 py-1"
-                style={{ top: "calc(env(safe-area-inset-top) + 7rem)", width: `${box.widthPct}%`, ...textStyle }}
+                style={{
+                  bottom: `calc(${panelHeight + keyboardOffset}px + 1rem)`,
+                  width: `${box.widthPct}%`,
+                  ...textStyle,
+                }}
               >
                 <textarea
                   ref={textareaRef}
@@ -512,6 +535,7 @@ export const StoryEditor = forwardRef<StoryEditorHandle, { base: StoryBase; init
 
       {selected && (
         <div
+          ref={panelRef}
           className="absolute inset-x-0 bottom-0 flex flex-col gap-2 bg-gradient-to-t from-black/80 via-black/55 to-transparent px-4 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] pt-10 transition-transform"
           style={{ transform: `translateY(-${keyboardOffset}px)` }}
         >
