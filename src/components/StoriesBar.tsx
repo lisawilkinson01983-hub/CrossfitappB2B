@@ -83,38 +83,8 @@ export function StoriesBar({
   const [recentPhotos, setRecentPhotos] = useState<RecentMediaItem[] | null>(null);
   const [pickingRecentId, setPickingRecentId] = useState<string | null>(null);
 
-  // TEMPORARY diagnostic panel — a real device has silently failed on the
-  // recent-photo picker several times with zero visible error, so plain
-  // rendered text (guaranteed to show regardless of whether this WebView
-  // even supports native alert()/confirm() dialogs) is the most reliable
-  // way left to see what's actually happening. Also catches any error
-  // anywhere on the page, not just ones this component's own code expects.
-  // Remove once the real cause is confirmed.
-  const [debugLog, setDebugLog] = useState<string[]>([]);
-  function dbg(msg: string) {
-    setDebugLog((prev) => [...prev.slice(-11), `${new Date().toISOString().slice(11, 19)} ${msg}`]);
-  }
-
   useEffect(() => {
-    function onError(e: ErrorEvent) {
-      dbg(`window.onerror: ${e.message}`);
-    }
-    function onRejection(e: PromiseRejectionEvent) {
-      dbg(`unhandledrejection: ${String(e.reason)}`);
-    }
-    window.addEventListener("error", onError);
-    window.addEventListener("unhandledrejection", onRejection);
-    return () => {
-      window.removeEventListener("error", onError);
-      window.removeEventListener("unhandledrejection", onRejection);
-    };
-  }, []);
-
-  useEffect(() => {
-    const native = nativeCameraAvailable();
-    setIsNativeApp(native);
-    dbg(`mounted, isNativeApp=${native}, UA=${navigator.userAgent.slice(0, 80)}`);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    setIsNativeApp(nativeCameraAvailable());
   }, []);
 
   useEffect(() => {
@@ -227,7 +197,6 @@ export function StoriesBar({
   }
 
   async function handlePickedFile(file: File) {
-    dbg(`handlePickedFile called, name=${file.name} size=${file.size} type=${file.type}`);
     setMediaError(null);
     const isVideo = file.type.startsWith("video/");
 
@@ -244,14 +213,12 @@ export function StoriesBar({
         return;
       }
       setPending({ kind: "video", file });
-      dbg("setPending(video) called");
     } else {
       if (file.size > MAX_PHOTO_BYTES) {
         setMediaError(`Photo must be smaller than ${MAX_PHOTO_MB}MB`);
         return;
       }
       setPending({ kind: "photo", file });
-      dbg("setPending(photo) called");
     }
   }
 
@@ -262,39 +229,24 @@ export function StoriesBar({
   }
 
   async function pickRecentPhoto(id: string) {
-    dbg(`pickRecentPhoto called, id=${id}`);
     setPickingRecentId(id);
     const result = await getRecentPhotoFile(id);
     setPickingRecentId(null);
-    dbg(
-      "error" in result
-        ? `getRecentPhotoFile: ERROR = ${result.error}`
-        : `getRecentPhotoFile: OK name=${result.file.name} size=${result.file.size} type=${result.file.type}`
-    );
     if ("error" in result) {
       setMediaError(`Couldn't load that photo (${result.error})`);
       return;
     }
     setComposerChoiceOpen(false);
     await handlePickedFile(result.file);
-    dbg("handlePickedFile finished");
   }
 
   async function pickFromLibraryTile() {
-    dbg("Photo or video tile tapped");
     if (!nativeCameraAvailable()) {
       setComposerChoiceOpen(false);
       fileInputRef.current?.click();
       return;
     }
     const result = await pickPhotoFromNativeLibrary();
-    dbg(
-      "file" in result
-        ? `pickPhotoFromNativeLibrary: OK name=${result.file.name} size=${result.file.size} type=${result.file.type}`
-        : "cancelled" in result
-          ? "pickPhotoFromNativeLibrary: cancelled"
-          : `pickPhotoFromNativeLibrary: ERROR = ${result.error}`
-    );
     // A deliberate cancel stays right here, quietly — not a second picker
     // on top of one they just backed out of, and not an error either.
     if ("cancelled" in result) return;
@@ -304,7 +256,6 @@ export function StoriesBar({
     }
     setComposerChoiceOpen(false);
     await handlePickedFile(result.file);
-    dbg("handlePickedFile finished (library tile)");
   }
 
   function cancelPending() {
@@ -443,27 +394,6 @@ export function StoriesBar({
 
   return (
     <>
-      {/* TEMPORARY diagnostic panel — see the dbg() calls above. Fixed at
-          the very top, above every other overlay in this component
-          (highest z-index here), so it stays visible through whatever
-          state the rest of the UI is in. Remove once the real cause of
-          the recent-photo-picker bug is confirmed. */}
-      {debugLog.length > 0 && (
-        <div className="fixed inset-x-0 top-0 z-[999] max-h-[50vh] overflow-y-auto bg-yellow-300 p-2 font-mono text-[10px] leading-tight text-black">
-          <div className="mb-1 flex items-center justify-between">
-            <span className="font-bold">DEBUG LOG</span>
-            <button type="button" onClick={() => setDebugLog([])} className="rounded bg-black/20 px-2 py-0.5">
-              clear
-            </button>
-          </div>
-          {debugLog.map((line, i) => (
-            <div key={i} className="whitespace-pre-wrap break-all">
-              {line}
-            </div>
-          ))}
-        </div>
-      )}
-
       {/* py- (not just pb-) on purpose: a ring-offset avatar's gold ring
           extends past its own box on every side, and `overflow-x-auto` here
           forces the browser to also start clipping the y-axis (a standard
