@@ -19,9 +19,15 @@ workflows:
       # Teams → Integrations → App Store Connect: the API key's name.
       app_store_connect: Box 2 Box App Store Connect
     environment:
+      # Uploaded in Codemagic → Team settings → Code signing identities
+      # (reference names must match): one App Store profile per bundle ID —
+      # the app and its Share Extension — plus the distribution certificate.
       ios_signing:
-        distribution_type: app_store
-        bundle_identifier: social.box2box.app
+        provisioning_profiles:
+          - box2box_appstore                  # social.box2box.app
+          - box2box_share_extension_appstore  # social.box2box.app.ShareExtension
+        certificates:
+          - box2box_distribution
       vars:
         # App Store Connect → the app → App Information → Apple ID (numeric).
         APP_STORE_APPLE_ID: "6833060624"
