@@ -356,41 +356,33 @@ export const StoryEditor = forwardRef<StoryEditorHandle, { base: StoryBase; init
         {boxes.map((box) => {
           const font = storyFontByKey(box.fontKey);
           const isEditing = editingId === box.id;
-          return (
-            <div
-              key={box.id}
-              onPointerDown={(e) => onBoxPointerDown(e, box.id)}
-              onPointerMove={onBoxPointerMove}
-              onPointerUp={onBoxPointerEnd}
-              onPointerCancel={onBoxPointerEnd}
-              onClick={(e) => e.stopPropagation()}
-              onDoubleClick={(e) => {
-                e.stopPropagation();
-                setSelectedId(box.id);
-                setEditingId(box.id);
-              }}
-              // The box's own size/position never changes while editing — the
-              // textarea inside it grows instead (see its own auto-height
-              // effect below) — so the box always visibly expands with the
-              // text rather than clipping or scrolling it out of view.
-              className={`absolute -translate-x-1/2 -translate-y-1/2 whitespace-pre-wrap break-words px-2 py-1 ${
-                isEditing ? "cursor-text" : "cursor-move"
-              } ${selectedId === box.id ? "outline outline-2 outline-dashed outline-white/80" : ""}`}
-              style={{
-                left: `${box.xPct}%`,
-                top: `${box.yPct}%`,
-                width: `${box.widthPct}%`,
-                textAlign: box.align,
-                fontFamily: `"${font.family}"`,
-                fontWeight: font.cssWeight,
-                color: box.color,
-                fontSize: `${box.sizePct}cqh`,
-                backgroundColor: box.bgColor ? hexToRgba(box.bgColor, box.bgOpacity) : "transparent",
-                border: box.borderColor ? `2px solid ${box.borderColor}` : "none",
-                borderRadius: box.bgColor || box.borderColor ? 6 : 0,
-              }}
-            >
-              {isEditing ? (
+          const textStyle = {
+            textAlign: box.align,
+            fontFamily: `"${font.family}"`,
+            fontWeight: font.cssWeight,
+            color: box.color,
+            fontSize: `${box.sizePct}cqh`,
+            backgroundColor: box.bgColor ? hexToRgba(box.bgColor, box.bgOpacity) : "transparent",
+            border: box.borderColor ? `2px solid ${box.borderColor}` : "none",
+            borderRadius: box.bgColor || box.borderColor ? 6 : 0,
+          } as const;
+
+          // While actively typing, the box's own placed position (often
+          // dead center) sits right where the floating font/style panel and
+          // the keyboard end up — rendering it there made typing a mess of
+          // overlapping chrome. Instead, editing happens in a fixed, always-
+          // clear spot near the top of the screen (same text styling, just
+          // not pinned to xPct/yPct); it settles back to its placed spot
+          // the moment you tap away. No selection outline either — same as
+          // Instagram, which shows no box chrome around text at all.
+          if (isEditing) {
+            return (
+              <div
+                key={box.id}
+                onClick={(e) => e.stopPropagation()}
+                className="absolute left-1/2 -translate-x-1/2 whitespace-pre-wrap break-words px-2 py-1"
+                style={{ top: "calc(env(safe-area-inset-top) + 7rem)", width: `${box.widthPct}%`, ...textStyle }}
+              >
                 <textarea
                   ref={textareaRef}
                   autoFocus
@@ -422,9 +414,27 @@ export const StoryEditor = forwardRef<StoryEditorHandle, { base: StoryBase; init
                     background: "transparent",
                   }}
                 />
-              ) : (
-                box.text
-              )}
+              </div>
+            );
+          }
+
+          return (
+            <div
+              key={box.id}
+              onPointerDown={(e) => onBoxPointerDown(e, box.id)}
+              onPointerMove={onBoxPointerMove}
+              onPointerUp={onBoxPointerEnd}
+              onPointerCancel={onBoxPointerEnd}
+              onClick={(e) => e.stopPropagation()}
+              onDoubleClick={(e) => {
+                e.stopPropagation();
+                setSelectedId(box.id);
+                setEditingId(box.id);
+              }}
+              className="absolute -translate-x-1/2 -translate-y-1/2 cursor-move whitespace-pre-wrap break-words px-2 py-1"
+              style={{ left: `${box.xPct}%`, top: `${box.yPct}%`, width: `${box.widthPct}%`, ...textStyle }}
+            >
+              {box.text}
             </div>
           );
         })}
@@ -522,8 +532,8 @@ export const StoryEditor = forwardRef<StoryEditorHandle, { base: StoryBase; init
             ))}
           </div>
 
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-1">
+          <div className="flex items-center gap-2">
+            <div className="flex shrink-0 items-center gap-1">
               {(["left", "center", "right"] as const).map((a) => (
                 <button
                   key={a}
@@ -539,32 +549,24 @@ export const StoryEditor = forwardRef<StoryEditorHandle, { base: StoryBase; init
                 </button>
               ))}
             </div>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => updateSelected({ sizePct: Math.max(2.5, selected.sizePct - 1) })}
-                className="h-7 w-7 rounded-full bg-white/10 text-sm font-bold text-white hover:bg-white/20"
-                aria-label="Smaller text"
-              >
-                −
-              </button>
-              <button
-                type="button"
-                onClick={() => updateSelected({ sizePct: Math.min(16, selected.sizePct + 1) })}
-                className="h-7 w-7 rounded-full bg-white/10 text-sm font-bold text-white hover:bg-white/20"
-                aria-label="Bigger text"
-              >
-                +
-              </button>
-              <button
-                type="button"
-                onClick={removeSelected}
-                aria-label="Delete text box"
-                className="h-7 w-7 rounded-full bg-white/10 text-sm text-white hover:bg-red-500/60"
-              >
-                ×
-              </button>
-            </div>
+            <input
+              type="range"
+              min={2.5}
+              max={16}
+              step={0.5}
+              value={selected.sizePct}
+              onChange={(e) => updateSelected({ sizePct: Number(e.target.value) })}
+              aria-label="Text size"
+              className="h-1.5 flex-1 accent-white"
+            />
+            <button
+              type="button"
+              onClick={removeSelected}
+              aria-label="Delete text box"
+              className="h-7 w-7 shrink-0 rounded-full bg-white/10 text-sm text-white hover:bg-red-500/60"
+            >
+              ×
+            </button>
           </div>
 
           <div className="flex items-center gap-1.5">
