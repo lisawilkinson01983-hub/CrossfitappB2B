@@ -240,6 +240,20 @@ export const StoryEditor = forwardRef<StoryEditorHandle, { base: StoryBase; init
     setEditingId(box.id);
   }
 
+  // "Create" (the plain-background story option) is the text-first entry
+  // point — Instagram goes straight into typing there (keyboard already
+  // up, cursor ready) rather than making you tap the "Aa" dock button
+  // first. Only for a genuinely fresh color base: reopening an
+  // already-placed story for editing arrives with its own boxes already
+  // and shouldn't add another one on top.
+  const autoAddedTextBox = useRef(false);
+  useEffect(() => {
+    if (autoAddedTextBox.current || base.kind !== "color" || boxes.length > 0) return;
+    autoAddedTextBox.current = true;
+    addBox();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   function updateSelected(patch: Partial<TextBox>) {
     if (!selectedId) return;
     setBoxes((prev) => prev.map((b) => (b.id === selectedId ? { ...b, ...patch } : b)));
