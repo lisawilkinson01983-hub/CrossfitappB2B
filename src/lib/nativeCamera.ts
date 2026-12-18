@@ -19,7 +19,7 @@ type CapacitorGlobal = {
   registerPlugin?: (name: string) => unknown;
 };
 
-type CameraPhoto = { webPath?: string; format?: string };
+type CameraPhoto = { dataUrl?: string; format?: string };
 type CameraPlugin = {
   getPhoto(options: { resultType: string; source: string; quality?: number }): Promise<CameraPhoto>;
 };
@@ -52,16 +52,22 @@ export async function pickPhotoFromNativeLibrary(): Promise<{ file: File } | { c
 
   let photo: CameraPhoto;
   try {
-    photo = await camera.getPhoto({ resultType: "uri", source: "PHOTOS", quality: 90 });
+    // "dataUrl", not "uri" — a "uri" result's webPath points at Capacitor's
+    // own default "localhost" host, which doesn't match this app's real
+    // origin (it loads box2box.social, a remote server.url, not bundled
+    // local files) and fails to fetch for exactly that reason. A data: URL
+    // has no host to mismatch, and the thumbnail/original photo paths
+    // elsewhere in this app already rely on the same trick successfully.
+    photo = await camera.getPhoto({ resultType: "dataUrl", source: "PHOTOS", quality: 90 });
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     if (message.includes("cancel")) return { cancelled: true };
     return { error: message };
   }
-  if (!photo.webPath) return { error: "No photo path returned" };
+  if (!photo.dataUrl) return { error: "No photo data returned" };
 
   try {
-    const res = await fetch(photo.webPath);
+    const res = await fetch(photo.dataUrl);
     const blob = await res.blob();
     const format = photo.format ?? "jpeg";
     return { file: new File([blob], `story.${format}`, { type: blob.type || `image/${format}` }) };
