@@ -21,8 +21,10 @@ export async function GET(req: Request) {
   if (!session?.user?.id) {
     return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
   }
-  const before = new URL(req.url).searchParams.get("before");
-  return NextResponse.json(await loadClipsPage(session.user.id, { before }));
+  const sp = new URL(req.url).searchParams;
+  return NextResponse.json(
+    await loadClipsPage(session.user.id, { before: sp.get("before"), authorId: sp.get("user") })
+  );
 }
 
 /**

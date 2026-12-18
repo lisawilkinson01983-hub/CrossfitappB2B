@@ -85,6 +85,14 @@ export function notificationText(n: NotificationView): string {
         : "commented on your PB";
     case "PB_COMMENT_REACTION":
       return n.emoji ? `reacted ${n.emoji} to your PB comment` : "reacted to your PB comment";
+    case "CLIP_COMMENT":
+      return "commented on your clip";
+    case "CLIP_COMMENT_REACTION":
+      return n.emoji ? `reacted ${n.emoji} to your comment on a clip` : "reacted to your comment on a clip";
+    case "CLIP_COMMENT_REPLY":
+      return "replied to your comment on a clip";
+    case "CLIP_COMMENT_MENTION":
+      return "mentioned you in a comment on a clip";
     case "EVENT_PARTICIPANT_JOINED":
       return `is participating in "${n.event?.name ?? "your event"}"`;
     case "EVENT_NOTICE_REACTION":
@@ -173,7 +181,10 @@ export function notificationText(n: NotificationView): string {
  * gallery/PBs, not the actor's.
  */
 export function notificationHref(n: NotificationView, viewerId: string): string {
-  if (n.clipId) return `/clips?clip=${n.clipId}`;
+  if (n.clipId) {
+    const toComments = n.type === "CLIP_COMMENT" || n.type === "CLIP_COMMENT_REACTION" || n.type === "CLIP_COMMENT_MENTION" || n.type === "CLIP_COMMENT_REPLY";
+    return `/clips?clip=${n.clipId}${toComments ? "&comments=1" : ""}`;
+  }
   switch (n.type) {
     case "EVENT_SUBMITTED":
       return "/events/review";

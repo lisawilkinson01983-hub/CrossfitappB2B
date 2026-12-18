@@ -1,7 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { CommentIcon } from "@/components/CommentIcon";
+import { CommentsPopout } from "@/components/CommentsPopout";
 import { Avatar } from "@/components/Avatar";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { FollowButton } from "@/components/FollowButton";
@@ -23,11 +27,18 @@ export function ClipsFeed({
   initialClips,
   initialCursor,
   currentUser,
+  commentsClipId = null,
+  author = null,
 }: {
   initialClips: ClipCardData[];
   initialCursor: string | null;
   currentUser: { id: string; name: string; photo: string | null };
+  /** Open this clip's comments on arrival (from a comment notification). */
+  commentsClipId?: string | null;
+  /** Set when showing one athlete's clips, opened from their profile grid. */
+  author?: { id: string; name: string } | null;
 }) {
+  const router = useRouter();
   const [clips, setClips] = useState(initialClips);
   const [cursor, setCursor] = useState(initialCursor);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -59,7 +70,9 @@ export function ClipsFeed({
   const loadMore = useCallback(async () => {
     if (!cursor || loadingMore) return;
     setLoadingMore(true);
-    const res = await fetch(`/api/clips?before=${encodeURIComponent(cursor)}`);
+    const res = await fetch(
+      `/api/clips?before=${encodeURIComponent(cursor)}${author ? `&user=${encodeURIComponent(author.id)}` : ""}`
+    );
     setLoadingMore(false);
     if (!res.ok) return;
     const body: { clips: ClipCardData[]; nextCursor: string | null } = await res.json();
@@ -127,6 +140,7 @@ export function ClipsFeed({
               onToggleMute={() => setMuted((m) => !m)}
               onChange={(patch) => updateClip(clip.id, patch)}
               onDeleted={() => setClips((prev) => prev.filter((c) => c.id !== clip.id))}
+              openCommentsInitially={clip.id === commentsClipId}
             />
           ))
         )}
@@ -143,7 +157,25 @@ export function ClipsFeed({
         className="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between bg-gradient-to-b from-black/50 to-transparent px-4 pb-6"
         style={{ paddingTop: "max(1rem, env(safe-area-inset-top))" }}
       >
-        <h1 className="font-display text-3xl leading-none drop-shadow">Clips</h1>
+        {author ? (
+          <div className="pointer-events-auto flex min-w-0 items-center gap-2">
+            <button
+              type="button"
+              onClick={() => router.back()}
+              aria-label="Back"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/15 backdrop-blur hover:bg-white/25"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="h-5 w-5">
+                <path d="M15 18l-6-6 6-6" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </button>
+            <h1 className="truncate font-display text-2xl leading-none drop-shadow">
+              {author.id === currentUser.id ? "Your clips" : `${author.name}'s clips`}
+            </h1>
+          </div>
+        ) : (
+          <h1 className="font-display text-3xl leading-none drop-shadow">Clips</h1>
+        )}
         <div className="pointer-events-auto flex items-center gap-3">
           <button
             type="button"
@@ -173,6 +205,7 @@ function ClipItem({
   onToggleMute,
   onChange,
   onDeleted,
+  openCommentsInitially = false,
 }: {
   clip: ClipCardData;
   active: boolean;
@@ -180,7 +213,20 @@ function ClipItem({
   onToggleMute: () => void;
   onChange: (patch: Partial<ClipCardData>) => void;
   onDeleted: () => void;
+  openCommentsInitially?: boolean;
 }) {
+  const [commentsOpen, setCommentsOpen] = useState(openCommentsInitially);
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+
+  async function closeComments() {
+    setCommentsOpen(false);
+    // The popout doesn't report what changed, so re-read the count.
+    const res = await fetch(`/api/clips/${clip.id}/comments`).catch(() => null);
+    if (!res?.ok) return;
+    const body = await res.json().catch(() => null);
+    if (Array.isArray(body?.comments)) onChange({ commentCount: body.comments.length });
+  }
   const videoRef = useRef<HTMLVideoElement>(null);
   const [heartBurst, setHeartBurst] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -338,6 +384,15 @@ function ClipItem({
           <LikeIcon filled={clip.likedByMe} className={`h-8 w-8 drop-shadow ${clip.likedByMe ? "text-b2b-pink" : ""}`} />
           <span className="drop-shadow">{clip.likeCount}</span>
         </button>
+        <button
+          type="button"
+          onClick={() => setCommentsOpen(true)}
+          aria-label="Comments"
+          className="flex flex-col items-center gap-1"
+        >
+          <CommentIcon className="h-8 w-8 drop-shadow" />
+          <span className="drop-shadow">{clip.commentCount}</span>
+        </button>
         <button type="button" onClick={share} aria-label="Share" className="flex flex-col items-center gap-1">
           <ShareIcon className="h-7 w-7 drop-shadow" />
           <span className="drop-shadow">Share</span>
@@ -445,6 +500,24 @@ function ClipItem({
         onCancel={() => setConfirmingDelete(false)}
         confirming={deleting}
       />
+
+      {/* Portalled: this feed is its own fixed stacking context, which would
+          otherwise trap the popout under the tab bar. */}
+      {mounted &&
+        createPortal(
+          <CommentsPopout
+            open={commentsOpen}
+            onClose={closeComments}
+            title="Comments"
+            listUrl={`/api/clips/${clip.id}/comments`}
+            postUrl={`/api/clips/${clip.id}/comments`}
+            patchUrlFor={(id) => `/api/clip-comments/${id}`}
+            deleteUrlFor={(id) => `/api/clip-comments/${id}`}
+            reactUrlFor={(id) => `/api/clip-comments/${id}/react`}
+            reportTargetType="CLIP_COMMENT"
+          />,
+          document.body
+        )}
     </section>
   );
 }

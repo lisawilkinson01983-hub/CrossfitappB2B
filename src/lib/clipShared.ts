@@ -19,6 +19,7 @@ export type ClipCardData = {
   author: { id: string; name: string; photo: string | null };
   mentions: { id: string; name: string }[];
   likeCount: number;
+  commentCount: number;
   likedByMe: boolean;
   isMine: boolean;
   /** The viewer's relationship to the author — drives the Follow button on the clip itself. */

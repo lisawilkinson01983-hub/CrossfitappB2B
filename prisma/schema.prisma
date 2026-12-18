@@ -142,6 +142,15 @@ enum NotificationType {
   // Someone reacted to a comment on one of this user's PBs with an emoji
   // (see PbCommentReaction) — separate from the simpler PB_COMMENT.
   PB_COMMENT_REACTION
+  // Someone commented on this user's clip, or replied to their comment on a
+  // clip (see ClipComment) — clipId is set.
+  CLIP_COMMENT
+  // Someone reacted to this user's comment on a clip with an emoji.
+  CLIP_COMMENT_REACTION
+  // Someone @mentioned this user in a comment on a clip.
+  CLIP_COMMENT_MENTION
+  // Someone replied to this user's comment on a clip.
+  CLIP_COMMENT_REPLY
   // Someone reacted to this user's event notice (message board post) with an
   // emoji (see EventNoticeReaction) — separate from the simpler single-heart
   // like, and from EVENT_NOTICE_COMMENT_REACTION on a comment on the notice.
@@ -545,7 +554,7 @@ model User {
 
   // Opt-out for other people sharing this user's posts to their own feed
   // (see Post.sharedFromId / /api/posts/[id]/share) — defaulted on.
-  allowPostShares Boolean @default(true)
+  allowPostShares   Boolean @default(true)
   // Which notifications this profile has switched off, as JSON:
   // {"<setting key>": {"push": false, "inApp": false}} — keys are the rows
   // in src/lib/notificationSettings.ts; anything missing is on.
@@ -670,6 +679,8 @@ model User {
   workoutPartnerTags      WorkoutPartner[]
   pbCommentsReceived      PbComment[]              @relation("PbCommentsReceived")
   pbCommentsWritten       PbComment[]              @relation("PbCommentsWritten")
+  clipCommentsWritten     ClipComment[]            @relation("ClipCommentsWritten")
+  clipCommentReactions    ClipCommentReaction[]
   pbCommentReactions      PbCommentReaction[]
 
   notificationsReceived Notification[] @relation("NotificationRecipient")
@@ -1543,7 +1554,7 @@ model Event {
   // Optional free text the claimant added to help an admin verify the
   // claim (e.g. "I'm the affiliate owner, see our Instagram @..."). Cleared
   // alongside the other claim fields once the request is resolved or undone.
-  claimRequestNote  String?
+  claimRequestNote   String?
 
   // Set once an admin approves a claim request — this affiliate becomes an
   // additional editor alongside the event's existing organizer
@@ -2194,6 +2205,7 @@ model Clip {
   createdAt DateTime @default(now())
 
   likes         ClipLike[]
+  comments      ClipComment[]
   mentions      ClipMention[]
   notifications Notification[]
 
@@ -2361,6 +2373,7 @@ enum ReportTargetType {
   WALL_POST
   WALL_POST_COMMENT
   CLIP
+  CLIP_COMMENT
 }
 
 enum ReportReason {
@@ -2507,4 +2520,46 @@ model Gym {
   createdAt DateTime @default(now())
 
   notifications Notification[]
+}
+
+// A comment on a Clip — same shape (replies, GIF/photo/video, reactions) as
+// PbComment, rendered through the shared CommentsPopout.
+model ClipComment {
+  id     String @id @default(cuid())
+  clipId String
+  clip   Clip   @relation(fields: [clipId], references: [id], onDelete: Cascade)
+  userId String
+  user   User   @relation("ClipCommentsWritten", fields: [userId], references: [id], onDelete: Cascade)
+
+  parentId String?
+  parent   ClipComment?  @relation("ClipCommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies  ClipComment[] @relation("ClipCommentReplies")
+
+  text String
+
+  gifUrl         String?
+  photo          String?
+  video          String?
+  videoThumbnail String?
+
+  createdAt DateTime @default(now())
+
+  reactions ClipCommentReaction[]
+
+  @@index([clipId, createdAt])
+  @@index([parentId])
+}
+
+model ClipCommentReaction {
+  id        String      @id @default(cuid())
+  userId    String
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  commentId String
+  comment   ClipComment @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  emoji     String
+
+  createdAt DateTime @default(now())
+
+  @@unique([userId, commentId, emoji])
+  @@index([commentId])
 }
