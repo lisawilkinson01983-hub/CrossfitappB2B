@@ -129,14 +129,20 @@ export async function savePhotoUpload(
 }
 
 /** Validates and writes an uploaded video, returning its public /media/... path. */
-export async function saveVideoUpload(file: File, ownerId: string): Promise<string> {
+export async function saveVideoUpload(
+  file: File,
+  ownerId: string,
+  limits: { maxSeconds?: number; maxBytes?: number } = {}
+): Promise<string> {
+  const maxSeconds = limits.maxSeconds ?? MAX_VIDEO_SECONDS;
+  const maxBytes = limits.maxBytes ?? MAX_VIDEO_BYTES;
   // A MediaRecorder-produced file's type always carries a codecs= parameter
   // (e.g. "video/webm;codecs=vp9,opus" — see StoryEditor's video export),
   // which an exact match against ALLOWED_VIDEO_TYPES would never match.
   const baseType = file.type.split(";")[0].trim();
   const ext = ALLOWED_VIDEO_TYPES[baseType];
   if (!ext) throw new VideoUploadError("Video must be MP4, MOV, or WebM");
-  if (file.size > MAX_VIDEO_BYTES) throw new VideoUploadError("Video is too large");
+  if (file.size > maxBytes) throw new VideoUploadError("Video is too large");
 
   const bytes = Buffer.from(await file.arrayBuffer());
 
@@ -151,8 +157,8 @@ export async function saveVideoUpload(file: File, ownerId: string): Promise<stri
     if (duration === null) {
       throw new VideoUploadError("Couldn't read that video — please try a different file");
     }
-    if (duration > MAX_VIDEO_SECONDS + 0.5) {
-      throw new VideoUploadError(`Videos must be ${MAX_VIDEO_SECONDS} seconds or under`);
+    if (duration > maxSeconds + 0.5) {
+      throw new VideoUploadError(`Videos must be ${maxSeconds} seconds or under`);
     }
   }
 

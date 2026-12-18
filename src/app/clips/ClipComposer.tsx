@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import { Avatar } from "@/components/Avatar";
 import { CameraIcon } from "@/components/CameraIcon";
 import { StoryEditor, type StoryBase, type StoryEditorHandle, type StoryEditorOutput } from "@/components/StoryEditor";
-import { MAX_PHOTO_BYTES, MAX_PHOTO_MB, MAX_VIDEO_SECONDS } from "@/lib/media";
+import { MAX_CLIP_VIDEO_BYTES, MAX_CLIP_VIDEO_MB, MAX_CLIP_VIDEO_SECONDS, MAX_PHOTO_BYTES, MAX_PHOTO_MB } from "@/lib/media";
 import { nativeCameraAvailable, pickPhotoFromNativeLibrary } from "@/lib/nativeCamera";
 import { readVideoInfo } from "@/lib/readVideoInfo";
 import { MAX_STORY_MENTIONS } from "@/lib/stories";
@@ -19,7 +19,19 @@ type UserOption = { id: string; name: string; photo: string | null };
  * text-only option (a clip always has something to watch), and it gets a
  * caption, since it sticks around instead of vanishing after 24 hours.
  */
-export function ClipComposer({ onClose, onPosted }: { onClose: () => void; onPosted: (clip: ClipCardData) => void }) {
+export function ClipComposer({
+  onClose,
+  onPosted,
+  initialFile = null,
+  loadingShared = false,
+}: {
+  onClose: () => void;
+  onPosted: (clip: ClipCardData) => void;
+  /** A video/photo shared in from another app (see src/lib/nativeSharedMedia.ts). */
+  initialFile?: File | null;
+  /** Still reading a shared file in — show a loading state instead of the picker. */
+  loadingShared?: boolean;
+}) {
   const [base, setBase] = useState<Exclude<StoryBase, { kind: "color" }> | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [caption, setCaption] = useState("");
@@ -44,8 +56,12 @@ export function ClipComposer({ onClose, onPosted }: { onClose: () => void; onPos
         setError("Couldn't read that video — please try a different file");
         return;
       }
-      if (info.duration > MAX_VIDEO_SECONDS + 0.5) {
-        setError(`Clips can be up to ${MAX_VIDEO_SECONDS} seconds (this one is ${Math.round(info.duration)}s)`);
+      if (info.duration > MAX_CLIP_VIDEO_SECONDS + 0.5) {
+        setError(`Clips can be up to ${formatLimit(MAX_CLIP_VIDEO_SECONDS)} (this one is ${formatLimit(Math.round(info.duration))})`);
+        return;
+      }
+      if (file.size > MAX_CLIP_VIDEO_BYTES) {
+        setError(`That video is too big to upload (over ${MAX_CLIP_VIDEO_MB}MB) — try exporting it at 1080p`);
         return;
       }
       setBase({ kind: "video", file });
@@ -141,6 +157,12 @@ export function ClipComposer({ onClose, onPosted }: { onClose: () => void; onPos
   // Clips feed it would be trapped under the bar's stacking order.
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
+
+  // Opened with a file shared in from another app — go straight to editing.
+  useEffect(() => {
+    if (initialFile) void handlePickedFile(initialFile);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only when a new shared file arrives
+  }, [initialFile]);
   if (!mounted) return null;
 
   return createPortal(
@@ -164,7 +186,12 @@ export function ClipComposer({ onClose, onPosted }: { onClose: () => void; onPos
         <div className="h-9 w-9" />
       </div>
 
-      {!base ? (
+      {!base && loadingShared ? (
+        <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6">
+          <div className="h-8 w-8 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+          <p className="text-sm text-white/70">Opening your video…</p>
+        </div>
+      ) : !base ? (
         <div className="flex flex-1 flex-col justify-center gap-6 px-6">
           {error && <p className="text-center text-sm text-red-400">{error}</p>}
           <div className="grid grid-cols-2 gap-4">
@@ -189,7 +216,7 @@ export function ClipComposer({ onClose, onPosted }: { onClose: () => void; onPos
             </button>
           </div>
           <p className="text-center text-xs text-white/50">
-            Videos up to {MAX_VIDEO_SECONDS} seconds. Clips are public: anyone on Box 2 Box can see them, even if
+            Videos up to {formatLimit(MAX_CLIP_VIDEO_SECONDS)}. Clips are public: anyone on Box 2 Box can see them, even if
             they don&apos;t follow you.
           </p>
         </div>
@@ -281,4 +308,11 @@ export function ClipComposer({ onClose, onPosted }: { onClose: () => void; onPos
     </div>,
     document.body
   );
+}
+
+function formatLimit(seconds: number): string {
+  if (seconds < 60) return `${seconds} seconds`;
+  const m = Math.floor(seconds / 60);
+  const s = seconds % 60;
+  return s ? `${m}m ${s}s` : `${m} minute${m === 1 ? "" : "s"}`;
 }

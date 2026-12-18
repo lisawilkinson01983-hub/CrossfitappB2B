@@ -28,6 +28,19 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- "Share to Box 2 Box" from other apps (CapCut, Edits, the gallery):
+                 opens the Clips composer with the video or photo — see
+                 SharedMediaPlugin.java and src/lib/nativeSharedMedia.ts. -->
+            <intent-filter android:label="Box 2 Box Clip">
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="video/*" />
+            </intent-filter>
+            <intent-filter android:label="Box 2 Box Clip">
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="image/*" />
+            </intent-filter>
         </activity>
 
         <provider

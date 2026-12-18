@@ -12,3 +12,10 @@ export const MAX_VIDEO_SECONDS = 60;
 // JPEGs, so raised again.
 export const MAX_PHOTO_MB = 50;
 export const MAX_PHOTO_BYTES = MAX_PHOTO_MB * 1024 * 1024;
+
+// Clips allow longer videos than everywhere else (posts, stories, messages)
+// — like Reels, they're the place for a full WOD or lift sequence. The byte
+// cap stays under the 200MB request limit in next.config.mjs.
+export const MAX_CLIP_VIDEO_SECONDS = 180;
+export const MAX_CLIP_VIDEO_MB = 190;
+export const MAX_CLIP_VIDEO_BYTES = MAX_CLIP_VIDEO_MB * 1024 * 1024;

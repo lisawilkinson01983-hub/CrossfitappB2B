@@ -16,6 +16,7 @@ import { ReportButton } from "@/components/ReportButton";
 import { ShareIcon } from "@/components/ShareIcon";
 import { useDoubleTap } from "@/lib/useDoubleTap";
 import type { ClipCardData } from "@/lib/clipShared";
+import { SHARED_MEDIA_EVENT, getPendingSharedMedia, readSharedMedia } from "@/lib/nativeSharedMedia";
 import { ClipComposer } from "./ClipComposer";
 
 // Room left at the bottom of each clip for the fixed tab bar (and the
@@ -29,6 +30,7 @@ export function ClipsFeed({
   currentUser,
   commentsClipId = null,
   author = null,
+  openShared = false,
 }: {
   initialClips: ClipCardData[];
   initialCursor: string | null;
@@ -37,8 +39,12 @@ export function ClipsFeed({
   commentsClipId?: string | null;
   /** Set when showing one athlete's clips, opened from their profile grid. */
   author?: { id: string; name: string } | null;
+  /** Arrived from a share in the store app — open the composer with it. */
+  openShared?: boolean;
 }) {
   const router = useRouter();
+  const [sharedFile, setSharedFile] = useState<File | null>(null);
+  const [loadingShared, setLoadingShared] = useState(false);
   const [clips, setClips] = useState(initialClips);
   const [cursor, setCursor] = useState(initialCursor);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -47,6 +53,30 @@ export function ClipsFeed({
   // clip after that plays with sound until you mute again.
   const [muted, setMuted] = useState(true);
   const [composing, setComposing] = useState(false);
+
+  // A video/photo shared in from CapCut, Edits, the gallery… (store app only).
+  useEffect(() => {
+    let cancelled = false;
+    async function takeShared() {
+      const info = await getPendingSharedMedia();
+      if (!info || cancelled) return;
+      setComposing(true);
+      setLoadingShared(true);
+      try {
+        const file = await readSharedMedia(info);
+        if (!cancelled && file) setSharedFile(file);
+      } finally {
+        if (!cancelled) setLoadingShared(false);
+      }
+    }
+    if (openShared) void takeShared();
+    const onEvent = () => void takeShared();
+    window.addEventListener(SHARED_MEDIA_EVENT, onEvent);
+    return () => {
+      cancelled = true;
+      window.removeEventListener(SHARED_MEDIA_EVENT, onEvent);
+    };
+  }, [openShared]);
   const scrollerRef = useRef<HTMLDivElement>(null);
 
   // Whichever clip fills most of the screen is the one that plays.
@@ -193,7 +223,20 @@ export function ClipsFeed({
         </div>
       </div>
 
-      {composing && <ClipComposer onClose={() => setComposing(false)} onPosted={onPosted} />}
+      {composing && (
+        <ClipComposer
+          onClose={() => {
+            setComposing(false);
+            setSharedFile(null);
+          }}
+          onPosted={(clip) => {
+            setSharedFile(null);
+            onPosted(clip);
+          }}
+          initialFile={sharedFile}
+          loadingShared={loadingShared}
+        />
+      )}
     </div>
   );
 }
