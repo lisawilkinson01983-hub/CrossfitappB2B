@@ -10,6 +10,7 @@ import {
 } from "react";
 import { ensureStoryFontsLoaded, STORY_FONTS, storyFontByKey, type StoryFontKey } from "@/lib/storyFonts";
 import { STORY_BACKGROUND_COLORS } from "@/lib/stories";
+import { readVideoInfo } from "@/lib/readVideoInfo";
 
 // True Instagram Story resolution — every percentage-based text box
 // position/size is scaled up to this for the flattened export, regardless
@@ -300,7 +301,15 @@ export const StoryEditor = forwardRef<StoryEditorHandle, { base: StoryBase; init
       await ensureStoryFontsLoaded();
 
       if (base.kind === "video") {
-        return { kind: "video", ...(await exportVideo(base.file, boxes, setExportProgress)), boxes };
+        // No text to burn in → upload the original file untouched. Re-recording
+        // runs in real time (a 15s clip takes 15s) and can only produce
+        // whatever MediaRecorder supports, so skip it whenever possible.
+        const textBoxes = boxes.filter((b) => b.text.trim().length > 0);
+        if (textBoxes.length === 0) {
+          const info = await readVideoInfo(base.file).catch(() => null);
+          return { kind: "video", file: base.file, thumbnail: info?.thumbnail ?? null, boxes: textBoxes };
+        }
+        return { kind: "video", ...(await exportVideo(base.file, textBoxes, setExportProgress)), boxes: textBoxes };
       }
 
       const canvas = document.createElement("canvas");
@@ -823,9 +832,16 @@ async function exportVideo(
     // fall through with video-only stream
   }
 
-  const mimeType = ["video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"].find((t) =>
-    MediaRecorder.isTypeSupported(t)
-  );
+  // MP4 first: it plays everywhere (iPhone Safari can't reliably play WebM),
+  // and Safari + recent Chrome can record it. WebM is the fallback.
+  const mimeType = [
+    "video/mp4;codecs=avc1.42E01E,mp4a.40.2",
+    "video/mp4;codecs=avc1,mp4a",
+    "video/mp4",
+    "video/webm;codecs=vp9,opus",
+    "video/webm;codecs=vp8,opus",
+    "video/webm",
+  ].find((t) => MediaRecorder.isTypeSupported(t));
   const recorder = new MediaRecorder(combined, mimeType ? { mimeType } : undefined);
   const chunks: Blob[] = [];
   recorder.ondataavailable = (e) => {
@@ -868,5 +884,6 @@ async function exportVideo(
   URL.revokeObjectURL(url);
 
   const blob = new Blob(chunks, { type: mimeType ?? "video/webm" });
-  return { file: new File([blob], "story.webm", { type: blob.type }), thumbnail };
+  const ext = blob.type.startsWith("video/mp4") ? "mp4" : "webm";
+  return { file: new File([blob], `story.${ext}`, { type: blob.type }), thumbnail };
 }

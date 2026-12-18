@@ -12,6 +12,7 @@ const CONTENT_TYPES: Record<string, string> = {
   ".webp": "image/webp",
   ".mp4": "video/mp4",
   ".mov": "video/quicktime",
+  ".webm": "video/webm",
 };
 
 const RANGE_PATTERN = /^bytes=(\d*)-(\d*)$/;
