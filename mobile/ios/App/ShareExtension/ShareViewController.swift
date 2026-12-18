@@ -119,20 +119,33 @@ class ShareViewController: UIViewController {
         return true
     }
 
-    /// Share extensions can't open their app directly; the documented-in-
-    /// practice route is the UIApplication found up the responder chain.
+    /// Share extensions can't call UIApplication.open (extension-safe API
+    /// only), so look up the app's own openURL:options:completionHandler:
+    /// on the UIApplication up the responder chain and call it directly.
+    /// If that ever stops working, the file is still waiting in the App
+    /// Group and the app picks it up the next time it's opened.
     private func openApp() {
         guard let url = URL(string: "box2box://shared") else { return }
+        let selector = NSSelectorFromString("openURL:options:completionHandler:")
         var responder: UIResponder? = self
         while let current = responder {
-            if let app = current as? UIApplication {
-                app.open(url, options: [:]) { [weak self] opened in
-                    if opened {
-                        self?.extensionContext?.completeRequest(returningItems: nil)
-                    } else {
-                        self?.finish(message: "Saved — open Box 2 Box to finish your clip.")
+            if current.isKind(of: UIApplication.self),
+               current.responds(to: selector),
+               let imp = current.method(for: selector) {
+                typealias OpenURL = @convention(c) (
+                    AnyObject, Selector, NSURL, NSDictionary, (@convention(block) (Bool) -> Void)?
+                ) -> Void
+                let open = unsafeBitCast(imp, to: OpenURL.self)
+                let completion: @convention(block) (Bool) -> Void = { [weak self] opened in
+                    DispatchQueue.main.async {
+                        if opened {
+                            self?.extensionContext?.completeRequest(returningItems: nil)
+                        } else {
+                            self?.finish(message: "Saved — open Box 2 Box to finish your clip.")
+                        }
                     }
                 }
+                open(current, selector, url as NSURL, NSDictionary(), completion)
                 return
             }
             responder = current.next
