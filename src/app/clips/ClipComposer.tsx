@@ -108,7 +108,7 @@ export function ClipComposer({ onClose, onPosted }: { onClose: () => void; onPos
 
     let output: StoryEditorOutput;
     try {
-      output = await editorRef.current.export();
+      output = await editorRef.current.export({ videoOverlay: true });
     } catch {
       setPosting(false);
       setError("Couldn't prepare that clip — please try again.");
@@ -119,6 +119,7 @@ export function ClipComposer({ onClose, onPosted }: { onClose: () => void; onPos
     if (output.kind === "video") {
       formData.set("video", output.file);
       if (output.thumbnail) formData.set("thumbnail", output.thumbnail, "thumbnail.jpg");
+      if (output.overlay) formData.set("overlay", output.overlay, "overlay.png");
     } else {
       formData.set("photo", output.blob, "clip.jpg");
     }

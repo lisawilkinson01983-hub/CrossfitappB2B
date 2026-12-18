@@ -86,6 +86,7 @@ const MAX_VIDEO_BYTES = 150 * 1024 * 1024; // 150MB
 
 // A single JPEG frame captured client-side (see src/lib/readVideoInfo.ts).
 const MAX_THUMBNAIL_BYTES = 2 * 1024 * 1024; // 2MB
+const MAX_OVERLAY_BYTES = 4 * 1024 * 1024; // 4MB
 
 export class PhotoUploadError extends Error {}
 export class VideoUploadError extends Error {}
@@ -168,6 +169,24 @@ export async function saveVideoThumbnailUpload(file: File, ownerId: string): Pro
   const original = Buffer.from(await file.arrayBuffer());
   const bytes = await resizePhoto(original, "jpg");
   return saveUpload(ownerId, "jpg", bytes);
+}
+
+/**
+ * Writes the transparent text-layer PNG drawn over a clip's original video
+ * (see StoryEditor's videoOverlay export). Stored as-is — re-encoding through
+ * resizePhoto would palette-quantize the anti-aliased text edges. Best-effort
+ * like thumbnails: null on anything unexpected.
+ */
+export async function saveVideoOverlayUpload(file: File, ownerId: string): Promise<string | null> {
+  if (file.type !== "image/png" || file.size === 0 || file.size > MAX_OVERLAY_BYTES) return null;
+  const bytes = Buffer.from(await file.arrayBuffer());
+  try {
+    const meta = await sharp(bytes).metadata();
+    if (meta.format !== "png" || !meta.width || !meta.height || meta.width > 2160 || meta.height > 3840) return null;
+  } catch {
+    return null;
+  }
+  return saveUpload(ownerId, "png", bytes);
 }
 
 /**

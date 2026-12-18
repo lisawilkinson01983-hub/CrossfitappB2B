@@ -272,7 +272,27 @@ function ClipItem({
   return (
     <section data-clip-id={clip.id} data-active={active || undefined} className="relative h-[100dvh] w-full snap-start snap-always overflow-hidden bg-black">
       <div className="absolute inset-0" onClick={handleTap}>
-        {clip.video ? (
+        {clip.video && clip.videoOverlay ? (
+          // Same 9:16 cover framing as the editor, so the text layer lines
+          // up with the video exactly whatever the screen's shape.
+          <div
+            className="absolute left-1/2 top-1/2 aspect-[9/16] -translate-x-1/2 -translate-y-1/2"
+            style={{ width: "max(100%, calc(100dvh * 9 / 16))" }}
+          >
+            <video
+              ref={videoRef}
+              src={clip.video}
+              poster={clip.videoThumbnail ?? undefined}
+              muted={muted}
+              loop
+              playsInline
+              preload={active ? "auto" : "metadata"}
+              className="h-full w-full object-cover"
+            />
+            {/* eslint-disable-next-line @next/next/no-img-element -- served upload path */}
+            <img src={clip.videoOverlay} alt="" className="pointer-events-none absolute inset-0 h-full w-full" />
+          </div>
+        ) : clip.video ? (
           <video
             ref={videoRef}
             src={clip.video}

@@ -2185,6 +2185,9 @@ model Clip {
   photo          String? // served path, e.g. "/media/xyz.jpg" (see src/lib/uploads.ts)
   video          String?
   videoThumbnail String?
+  // Transparent 1080×1920 PNG of the text layer, shown over the untouched
+  // original video in a 9:16 cover frame (see StoryEditor videoOverlay).
+  videoOverlay   String?
 
   caption String?
 

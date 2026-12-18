@@ -8,6 +8,7 @@ import {
   PhotoUploadError,
   VideoUploadError,
   savePhotoUpload,
+  saveVideoOverlayUpload,
   saveVideoThumbnailUpload,
   saveVideoUpload,
 } from "@/lib/uploads";
@@ -57,6 +58,7 @@ export async function POST(req: Request) {
   let photo: string | null = null;
   let video: string | null = null;
   let videoThumbnail: string | null = null;
+  let videoOverlay: string | null = null;
 
   if (videoFile instanceof File && videoFile.size > 0) {
     try {
@@ -70,6 +72,10 @@ export async function POST(req: Request) {
     const thumbnailFile = formData.get("thumbnail");
     if (thumbnailFile instanceof File && thumbnailFile.size > 0) {
       videoThumbnail = await saveVideoThumbnailUpload(thumbnailFile, session.user.id);
+    }
+    const overlayFile = formData.get("overlay");
+    if (overlayFile instanceof File && overlayFile.size > 0) {
+      videoOverlay = await saveVideoOverlayUpload(overlayFile, session.user.id);
     }
   } else if (photoFile instanceof File && photoFile.size > 0) {
     try {
@@ -100,6 +106,7 @@ export async function POST(req: Request) {
       photo,
       video,
       videoThumbnail,
+      videoOverlay,
       caption: caption || null,
       mentions: { create: taggedUsers.map((u) => ({ userId: u.id })) },
     },

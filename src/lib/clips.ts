@@ -65,6 +65,7 @@ export async function toClipCards(rows: ClipRow[], viewerId: string): Promise<Cl
     photo: r.photo,
     video: r.video,
     videoThumbnail: r.videoThumbnail,
+    videoOverlay: r.videoOverlay,
     caption: r.caption,
     createdAt: r.createdAt.toISOString(),
     author: r.user,

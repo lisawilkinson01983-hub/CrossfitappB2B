@@ -13,6 +13,7 @@ export type ClipCardData = {
   photo: string | null;
   video: string | null;
   videoThumbnail: string | null;
+  videoOverlay: string | null;
   caption: string | null;
   createdAt: string;
   author: { id: string; name: string; photo: string | null };
