@@ -11,6 +11,7 @@ import { BottomTabBar } from "./BottomTabBar";
 import { SettingsIcon } from "./SettingsIcon";
 import { HelpButton } from "./HelpButton";
 import { BackLink } from "./BackLink";
+import { Avatar } from "./Avatar";
 
 /** Rendered on every authenticated page. An incomplete profile never reaches a page that renders this — both /profile/edit and the setup wizard at /profile/setup redirect an incomplete profile to the wizard before rendering anything else — so this never needs to bypass its own redirect. */
 export async function NavBar({
@@ -46,6 +47,8 @@ export async function NavBar({
             affiliateGym: true,
             levels: true,
             lookingFor: true,
+            name: true,
+            photo: true,
           },
         }),
       ])
@@ -115,6 +118,13 @@ export async function NavBar({
               <SettingsIcon />
             </Link>
             <HelpButton />
+            {/* Your profile — moved up here from the bottom tab bar to make
+                room for Clips, the same place Instagram keeps it. */}
+            {profile && (
+              <Link href="/profile" aria-label="Your profile" className="rounded-full ring-b2b-pink hover:ring-2">
+                <Avatar photo={profile.photo} name={profile.name} size={28} />
+              </Link>
+            )}
           </div>
         </nav>
         {(title || action || back) && (

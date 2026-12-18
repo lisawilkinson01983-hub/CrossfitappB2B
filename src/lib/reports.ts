@@ -124,6 +124,26 @@ export async function resolveReportTarget(
         href: `/profile/${comment.wallPost.wallOwnerId}?tab=wall`,
       };
     }
+    case "CLIP": {
+      const clip = await prisma.clip.findUnique({ where: { id: targetId } });
+      if (!clip) return null;
+      return {
+        ownerId: clip.userId,
+        contentSnapshot: clip.caption,
+        mediaSnapshot: clip.video ?? clip.photo,
+        href: `/clips?clip=${clip.id}`,
+      };
+    }
+    case "CLIP_COMMENT": {
+      const comment = await prisma.clipComment.findUnique({ where: { id: targetId } });
+      if (!comment) return null;
+      return {
+        ownerId: comment.userId,
+        contentSnapshot: comment.text,
+        mediaSnapshot: comment.video ?? comment.photo,
+        href: `/clips?clip=${comment.clipId}&comments=1`,
+      };
+    }
   }
 }
 
@@ -161,6 +181,12 @@ export async function removeReportTarget(targetType: ReportTargetTypeOption, tar
       return;
     case "WALL_POST_COMMENT":
       await prisma.wallPostComment.deleteMany({ where: { id: targetId } });
+      return;
+    case "CLIP":
+      await prisma.clip.deleteMany({ where: { id: targetId } });
+      return;
+    case "CLIP_COMMENT":
+      await prisma.clipComment.deleteMany({ where: { id: targetId } });
       return;
   }
 }

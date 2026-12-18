@@ -21,6 +21,8 @@ import { OTHER_GYM } from "@/lib/gyms";
 import { isCompetitionEvent } from "@/lib/labels";
 import { ProfileResultsGrid } from "@/components/ProfileResultsGrid";
 import type { Prisma } from "@prisma/client";
+import { ProfileClipsGrid } from "@/components/ProfileClipsGrid";
+import { loadProfileClipThumbs } from "@/lib/clips";
 
 // How many entries a Posts/Workouts tab preview-loads before pointing to the
 // full post-history page — plenty for a tab people only expect a scroll's
@@ -268,6 +270,18 @@ export default async function ProfilePage() {
       </div>
     </FlushSection>
   );
+
+  // Clips sit right after Posts, like Reels on an Instagram profile.
+  if (tabs.length > 0) {
+    const profileClips = await loadProfileClipThumbs(user.id, user.id);
+    tabs.splice(1, 0, {
+      key: "clips",
+      label: "Clips",
+      content: (
+        <ProfileClipsGrid userId={user.id} clips={profileClips.clips} total={profileClips.total} isMe={true} />
+      ),
+    });
+  }
 
   return (
     <main className="mx-auto min-h-[calc(100vh-env(safe-area-inset-top))] max-w-2xl bg-b2b-bg pt-8 pb-28">

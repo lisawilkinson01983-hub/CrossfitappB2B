@@ -23,6 +23,8 @@ import { WallPostCard } from "@/components/WallPostCard";
 import { wallPostInclude, toWallPostCardData } from "@/lib/wallPosts";
 import { LOOKING_FOR_LABELS, parseLookingFor, showsSingleBadge } from "@/lib/labels";
 import type { Prisma } from "@prisma/client";
+import { ProfileClipsGrid } from "@/components/ProfileClipsGrid";
+import { loadProfileClipThumbs } from "@/lib/clips";
 
 // Same preview cap as the own-profile page's Posts/Workouts tabs.
 const TAB_PREVIEW_COUNT = 10;
@@ -266,6 +268,18 @@ export default async function UserProfilePage({
         </div>
       </FlushSection>
     );
+  }
+
+  // Clips sit right after Posts, like Reels on an Instagram profile.
+  if (tabs.length > 0) {
+    const profileClips = await loadProfileClipThumbs(session.user.id, user.id);
+    tabs.splice(1, 0, {
+      key: "clips",
+      label: "Clips",
+      content: (
+        <ProfileClipsGrid userId={user.id} clips={profileClips.clips} total={profileClips.total} isMe={user.id === session.user.id} />
+      ),
+    });
   }
 
   return (

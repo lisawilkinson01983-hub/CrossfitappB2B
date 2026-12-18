@@ -46,6 +46,12 @@ export const NOTIFICATION_SECTIONS: NotificationSection[] = [
       { key: "likes", label: "Likes", description: "Someone likes your post", types: ["LIKE"] },
       { key: "post_reactions", label: "Reactions", description: "Someone reacts to your post with an emoji", types: ["POST_REACTION"] },
       { key: "comments", label: "Comments", description: "Someone comments on your post", types: ["COMMENT"] },
+      {
+        key: "clip_comments",
+        label: "Clip comments",
+        description: "Someone comments on your clip, or replies or reacts to your comment on one",
+        types: ["CLIP_COMMENT", "CLIP_COMMENT_REPLY", "CLIP_COMMENT_REACTION"],
+      },
       { key: "replies", label: "Replies", description: "Someone replies to your comment", types: ["REPLY"] },
       {
         key: "comment_threads",
@@ -60,7 +66,7 @@ export const NOTIFICATION_SECTIONS: NotificationSection[] = [
         types: ["COMMENT_LIKE", "COMMENT_REACTION"],
       },
       { key: "shares", label: "Shares", description: "Someone shares your post to their feed", types: ["POST_SHARE"] },
-      { key: "mentions", label: "Mentions and tags", description: "Someone mentions you or tags you in their story", types: ["MENTION"] },
+      { key: "mentions", label: "Mentions and tags", description: "Someone mentions you or tags you in their story", types: ["MENTION", "CLIP_COMMENT_MENTION"] },
     ],
   },
   {

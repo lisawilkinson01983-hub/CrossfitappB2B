@@ -10,6 +10,7 @@ import {
 } from "react";
 import { ensureStoryFontsLoaded, STORY_FONTS, storyFontByKey, type StoryFontKey } from "@/lib/storyFonts";
 import { STORY_BACKGROUND_COLORS } from "@/lib/stories";
+import { readVideoInfo } from "@/lib/readVideoInfo";
 
 // True Instagram Story resolution — every percentage-based text box
 // position/size is scaled up to this for the flattened export, regardless
@@ -48,11 +49,32 @@ export type TextBox = {
 
 export type StoryEditorOutput =
   | { kind: "photo"; blob: Blob; boxes: TextBox[] }
-  | { kind: "video"; file: File; thumbnail: Blob | null; boxes: TextBox[] };
+  | {
+      kind: "video";
+      file: File;
+      thumbnail: Blob | null;
+      boxes: TextBox[];
+      /**
+       * Only with `{ videoOverlay: true }`: the text layer as a transparent
+       * 1080×1920 PNG, to be shown on top of the untouched original video
+       * (same 9:16 cover framing as the editor). `file` is then the original.
+       */
+      overlay?: Blob | null;
+    };
+
+export type StoryExportOptions = {
+  /**
+   * For video: instead of re-recording the video with text burned in (real
+   * time, lower quality, audio can drop on iPhone), return the original file
+   * plus a transparent text-layer PNG. Only for surfaces that render the
+   * overlay themselves (Clips).
+   */
+  videoOverlay?: boolean;
+};
 
 export type StoryEditorHandle = {
   /** Flattens the current background + every text box into the final shareable media. */
-  export: () => Promise<StoryEditorOutput>;
+  export: (options?: StoryExportOptions) => Promise<StoryEditorOutput>;
 };
 
 // Real text content, not a true HTML placeholder (so it still shows on the
@@ -315,11 +337,32 @@ export const StoryEditor = forwardRef<StoryEditorHandle, { base: StoryBase; init
   }
 
   useImperativeHandle(ref, () => ({
-    async export() {
+    async export(options: StoryExportOptions = {}) {
       await ensureStoryFontsLoaded();
 
       if (base.kind === "video") {
-        return { kind: "video", ...(await exportVideo(base.file, boxes, setExportProgress)), boxes };
+        // No text to burn in → upload the original file untouched. Re-recording
+        // runs in real time (a 15s clip takes 15s) and can only produce
+        // whatever MediaRecorder supports, so skip it whenever possible.
+        const textBoxes = boxes.filter((b) => b.text.trim().length > 0);
+        if (textBoxes.length === 0) {
+          const info = await readVideoInfo(base.file).catch(() => null);
+          return { kind: "video", file: base.file, thumbnail: info?.thumbnail ?? null, boxes: textBoxes };
+        }
+        if (options.videoOverlay) {
+          const info = await readVideoInfo(base.file).catch(() => null);
+          const layer = document.createElement("canvas");
+          layer.width = OUTPUT_W;
+          layer.height = OUTPUT_H;
+          const lctx = layer.getContext("2d");
+          if (!lctx) throw new Error("Canvas not supported");
+          for (const box of textBoxes) drawTextBox(lctx, box, OUTPUT_W, OUTPUT_H);
+          const overlay: Blob = await new Promise((resolve, reject) =>
+            layer.toBlob((b) => (b ? resolve(b) : reject(new Error("Export failed"))), "image/png")
+          );
+          return { kind: "video", file: base.file, thumbnail: info?.thumbnail ?? null, boxes: textBoxes, overlay };
+        }
+        return { kind: "video", ...(await exportVideo(base.file, textBoxes, setExportProgress)), boxes: textBoxes };
       }
 
       const canvas = document.createElement("canvas");
@@ -833,24 +876,46 @@ async function exportVideo(
   if (!ctx) throw new Error("Canvas not supported");
 
   const canvasStream = canvas.captureStream(30);
-  // Best-effort audio passthrough — supported in Chromium-based browsers,
-  // not universally (notably older Safari); the export still works, just
-  // silently without audio, where it isn't.
+  // Audio: route the source's sound through Web Audio into the recording.
+  // (video.captureStream() isn't available on iPhone Safari and, where it
+  // is, often has no audio track until playback starts — which is how
+  // music went missing.) Routing via createMediaElementSource also keeps
+  // the export silent instead of playing out loud.
   let combined: MediaStream = canvasStream;
+  let audioCtx: AudioContext | null = null;
   try {
-    const videoWithCapture = video as HTMLVideoElement & { captureStream?: () => MediaStream };
-    const audioTracks = videoWithCapture.captureStream?.().getAudioTracks() ?? [];
-    if (audioTracks.length > 0) {
-      combined = new MediaStream([...canvasStream.getVideoTracks(), ...audioTracks]);
+    const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (AC) {
+      audioCtx = new AC();
+      const source = audioCtx.createMediaElementSource(video);
+      const dest = audioCtx.createMediaStreamDestination();
+      source.connect(dest);
+      await audioCtx.resume().catch(() => {});
+      const audioTracks = dest.stream.getAudioTracks();
+      if (audioTracks.length > 0) {
+        combined = new MediaStream([...canvasStream.getVideoTracks(), ...audioTracks]);
+      }
     }
   } catch {
     // fall through with video-only stream
   }
 
-  const mimeType = ["video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"].find((t) =>
-    MediaRecorder.isTypeSupported(t)
-  );
-  const recorder = new MediaRecorder(combined, mimeType ? { mimeType } : undefined);
+  // MP4 first: it plays everywhere (iPhone Safari can't reliably play WebM),
+  // and Safari + recent Chrome can record it. WebM is the fallback.
+  const mimeType = [
+    "video/mp4;codecs=avc1.42E01E,mp4a.40.2",
+    "video/mp4;codecs=avc1,mp4a",
+    "video/mp4",
+    "video/webm;codecs=vp9,opus",
+    "video/webm;codecs=vp8,opus",
+    "video/webm",
+  ].find((t) => MediaRecorder.isTypeSupported(t));
+  // Default bitrates (~2.5Mbps) look soft at 1080×1920 — ask for more.
+  const recorder = new MediaRecorder(combined, {
+    ...(mimeType ? { mimeType } : {}),
+    videoBitsPerSecond: 8_000_000,
+    audioBitsPerSecond: 128_000,
+  });
   const chunks: Blob[] = [];
   recorder.ondataavailable = (e) => {
     if (e.data.size > 0) chunks.push(e.data);
@@ -890,7 +955,9 @@ async function exportVideo(
   recorder.stop();
   await recordingDone;
   URL.revokeObjectURL(url);
+  audioCtx?.close().catch(() => {});
 
   const blob = new Blob(chunks, { type: mimeType ?? "video/webm" });
-  return { file: new File([blob], "story.webm", { type: blob.type }), thumbnail };
+  const ext = blob.type.startsWith("video/mp4") ? "mp4" : "webm";
+  return { file: new File([blob], `story.${ext}`, { type: blob.type }), thumbnail };
 }
