@@ -4,6 +4,7 @@ import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { checkRateLimit } from "@/lib/rateLimit";
 import { parseFormData } from "@/lib/http";
+import { MAX_CLIP_VIDEO_BYTES, MAX_CLIP_VIDEO_SECONDS } from "@/lib/media";
 import {
   PhotoUploadError,
   VideoUploadError,
@@ -64,7 +65,10 @@ export async function POST(req: Request) {
 
   if (videoFile instanceof File && videoFile.size > 0) {
     try {
-      video = await saveVideoUpload(videoFile, session.user.id);
+      video = await saveVideoUpload(videoFile, session.user.id, {
+        maxSeconds: MAX_CLIP_VIDEO_SECONDS,
+        maxBytes: MAX_CLIP_VIDEO_BYTES,
+      });
     } catch (err) {
       if (err instanceof VideoUploadError) {
         return NextResponse.json({ error: err.message }, { status: 400 });

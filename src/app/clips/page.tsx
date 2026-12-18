@@ -13,7 +13,7 @@ import { ClipsFeed } from "./ClipsFeed";
  * (see the Clip model). Deliberately skips NavBar's beige header so the
  * clip fills the screen; ClipsFeed draws its own overlay header instead.
  */
-export default async function ClipsPage({ searchParams }: { searchParams: Promise<{ clip?: string; comments?: string; user?: string }> }) {
+export default async function ClipsPage({ searchParams }: { searchParams: Promise<{ clip?: string; comments?: string; user?: string; shared?: string }> }) {
   const session = await getServerSession(authOptions);
   if (!session?.user?.id) redirect("/login");
 
@@ -24,7 +24,7 @@ export default async function ClipsPage({ searchParams }: { searchParams: Promis
   if (!me) redirect("/login");
   if (!isProfileSetupComplete(me)) redirect("/profile/setup");
 
-  const { clip: startClipId, comments, user: authorId } = await searchParams;
+  const { clip: startClipId, comments, user: authorId, shared } = await searchParams;
   const { clips, nextCursor } = await loadClipsPage(me.id, { startClipId, authorId });
   const author =
     authorId && authorId !== me.id
@@ -40,6 +40,7 @@ export default async function ClipsPage({ searchParams }: { searchParams: Promis
         initialCursor={nextCursor}
         commentsClipId={comments === "1" && startClipId ? startClipId : null}
         author={author}
+        openShared={shared === "1"}
         currentUser={{ id: me.id, name: me.name, photo: me.photo }}
       />
       <BottomTabBar />

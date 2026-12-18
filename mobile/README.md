@@ -110,3 +110,23 @@ npx cap sync        # after changing capacitor.config.json or adding a plugin
 ```
 
 Commit the results, then run the Codemagic workflows to produce new store builds.
+
+## Sharing into Clips from other apps
+
+People can send a finished video (or photo) from CapCut, Edits, the gallery or Files
+straight into Box 2 Box, where the Clips composer opens with it:
+
+- **Android:** "Box 2 Box Clip" appears in the share sheet for any video or photo
+  (`ACTION_SEND` intent filters in `AndroidManifest.xml`, handled in `MainActivity` →
+  `SharedMediaPlugin.java`).
+- **iPhone:** Box 2 Box appears as an "Open in…" option for video and photo *files*
+  (the document types in `Info.plist`, handled in `SceneDelegate` →
+  `SharedMediaPlugin.swift`). This covers exports from CapCut/Edits and the Files app.
+  Sharing straight from the Photos app needs a Share Extension (a second app target with
+  its own bundle ID and an App Group) — a possible follow-up.
+
+The web side is `src/lib/nativeSharedMedia.ts` and `src/components/NativeShareReceiver.tsx`.
+This is native code, so it needs a **new store build** to reach phones.
+
+`MainViewController.swift` registers this app's own iOS plugins (RecentMedia and
+SharedMedia) — Capacitor only auto-registers plugins installed from npm.
