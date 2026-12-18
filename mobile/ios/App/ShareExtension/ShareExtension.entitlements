@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Shared with the main app (App/App.entitlements) so it can pick up
+	     the shared file — see ShareViewController.swift. -->
+	<key>com.apple.security.application-groups</key>
+	<array>
+		<string>group.social.box2box.app</string>
+	</array>
+</dict>
+</plist>

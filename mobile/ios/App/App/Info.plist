@@ -56,6 +56,19 @@
 			</array>
 		</dict>
 	</array>
+	<!-- box2box://shared — opened by the Share Extension once it has put a
+	     shared video/photo in the App Group (see SceneDelegate.swift). -->
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>social.box2box.app</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>box2box</string>
+			</array>
+		</dict>
+	</array>
 	<key>LSSupportsOpeningDocumentsInPlace</key>
 	<false/>
 	<key>LSRequiresIPhoneOS</key>

@@ -119,11 +119,26 @@ straight into Box 2 Box, where the Clips composer opens with it:
 - **Android:** "Box 2 Box Clip" appears in the share sheet for any video or photo
   (`ACTION_SEND` intent filters in `AndroidManifest.xml`, handled in `MainActivity` →
   `SharedMediaPlugin.java`).
-- **iPhone:** Box 2 Box appears as an "Open in…" option for video and photo *files*
-  (the document types in `Info.plist`, handled in `SceneDelegate` →
-  `SharedMediaPlugin.swift`). This covers exports from CapCut/Edits and the Files app.
-  Sharing straight from the Photos app needs a Share Extension (a second app target with
-  its own bundle ID and an App Group) — a possible follow-up.
+- **iPhone:** two routes, both landing in `SharedMediaPlugin.swift`:
+  - **Share Extension** (`ios/App/ShareExtension/`): "Box 2 Box" in the share sheet's app
+    row, from Photos, Edits, CapCut, anywhere. It copies the file into the App Group
+    `group.social.box2box.app` and opens `box2box://shared`; the app picks it up from there
+    (also on every launch, in case that hand-off didn't open it).
+  - **"Open in…"** for video/photo *files* (the document types in `Info.plist`).
+
+### One-time Apple setup for the Share Extension
+
+In https://developer.apple.com/account → Certificates, IDs & Profiles:
+
+1. **Identifiers → + → App Groups**: description *Box 2 Box shared*, identifier
+   `group.social.box2box.app`.
+2. **Identifiers → social.box2box.app**: tick **App Groups** → Configure → tick
+   `group.social.box2box.app` → Save (confirm the warning about profiles).
+3. **Identifiers → + → App IDs → App**: description *Box 2 Box Share Extension*, explicit
+   bundle ID `social.box2box.app.ShareExtension`, tick **App Groups** → Configure → tick the
+   same group → Continue → Register.
+4. **Profiles**: delete the existing App Store profile(s) for `social.box2box.app` — they
+   no longer include App Groups. Codemagic creates fresh ones for both IDs on the next build.
 
 The web side is `src/lib/nativeSharedMedia.ts` and `src/components/NativeShareReceiver.tsx`.
 This is native code, so it needs a **new store build** to reach phones.

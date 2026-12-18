@@ -42,6 +42,47 @@ final class SharedMediaStore {
         NotificationCenter.default.post(name: SharedMediaStore.didReceive, object: nil)
     }
 
+    static let appGroup = "group.social.box2box.app"
+
+    /// Takes a file the Share Extension left in the App Group (see
+    /// ShareExtension/ShareViewController.swift), if there is one. Called
+    /// when the extension opens box2box://shared, whenever the app becomes
+    /// active (in case that open didn't happen) and before getPending.
+    @discardableResult
+    func receiveFromAppGroup() -> Bool {
+        guard let container = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: Self.appGroup)
+        else { return false }
+        let groupDir = container.appendingPathComponent("Shared", isDirectory: true)
+        let manifestURL = groupDir.appendingPathComponent("pending.json")
+        guard let data = try? Data(contentsOf: manifestURL),
+              let manifest = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let name = manifest["name"] as? String
+        else { return false }
+        // Ignore a share left more than a day ago.
+        if let created = manifest["createdAt"] as? Double, Date().timeIntervalSince1970 - created > 86_400 {
+            try? FileManager.default.removeItem(at: groupDir)
+            return false
+        }
+        let source = groupDir.appendingPathComponent(name)
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("shared", isDirectory: true)
+        try? FileManager.default.removeItem(at: dir)
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let dest = dir.appendingPathComponent(name)
+        do {
+            try FileManager.default.moveItem(at: source, to: dest)
+        } catch {
+            return false
+        }
+        try? FileManager.default.removeItem(at: groupDir)
+        lock.lock()
+        fileURL = dest
+        mimeType = (manifest["mimeType"] as? String) ?? "video/quicktime"
+        self.name = name
+        lock.unlock()
+        NotificationCenter.default.post(name: SharedMediaStore.didReceive, object: nil)
+        return true
+    }
+
     func info() -> [String: Any] {
         lock.lock()
         defer { lock.unlock() }
@@ -89,6 +130,7 @@ public class SharedMediaPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     @objc func getPending(_ call: CAPPluginCall) {
+        SharedMediaStore.shared.receiveFromAppGroup()
         call.resolve(SharedMediaStore.shared.info())
     }
 
