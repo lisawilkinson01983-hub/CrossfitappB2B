@@ -36,24 +36,36 @@ export function nativeCameraAvailable(): boolean {
   return cameraPlugin() !== null;
 }
 
-/** Opens the native photo library directly and returns the picked photo as a File — null if the user cancelled, or the plugin isn't actually there despite isNativePlatform() saying so. */
-export async function pickPhotoFromNativeLibrary(): Promise<File | null> {
+/**
+ * Opens the native photo library directly and returns the picked photo.
+ * Distinguishes a deliberate cancel (the plugin rejects with exactly "User
+ * cancelled photos app" — same message on iOS and Android) from a genuine
+ * failure: the caller should stay quiet on a cancel (no second picker, no
+ * error — the person backed out on purpose) but surface anything else,
+ * rather than treating every failure as a silent cancel the way this used
+ * to, which made a real bug here indistinguishable from "they changed
+ * their mind".
+ */
+export async function pickPhotoFromNativeLibrary(): Promise<{ file: File } | { cancelled: true } | { error: string }> {
   const camera = cameraPlugin();
-  if (!camera) return null;
+  if (!camera) return { error: "Native photo access isn't available here" };
 
   let photo: CameraPhoto;
   try {
     photo = await camera.getPhoto({ resultType: "uri", source: "PHOTOS", quality: 90 });
-  } catch {
-    // Cancelled, or permission denied — either way, nothing to hand back,
-    // and the caller should NOT fall through to a second picker on top of
-    // one the person just dismissed on purpose.
-    return null;
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    if (message.includes("cancel")) return { cancelled: true };
+    return { error: message };
   }
-  if (!photo.webPath) return null;
+  if (!photo.webPath) return { error: "No photo path returned" };
 
-  const res = await fetch(photo.webPath);
-  const blob = await res.blob();
-  const format = photo.format ?? "jpeg";
-  return new File([blob], `story.${format}`, { type: blob.type || `image/${format}` });
+  try {
+    const res = await fetch(photo.webPath);
+    const blob = await res.blob();
+    const format = photo.format ?? "jpeg";
+    return { file: new File([blob], `story.${format}`, { type: blob.type || `image/${format}` }) };
+  } catch (err) {
+    return { error: err instanceof Error ? err.message : "Could not read that photo" };
+  }
 }

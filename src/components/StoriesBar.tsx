@@ -280,6 +280,33 @@ export function StoriesBar({
     dbg("handlePickedFile finished");
   }
 
+  async function pickFromLibraryTile() {
+    dbg("Photo or video tile tapped");
+    if (!nativeCameraAvailable()) {
+      setComposerChoiceOpen(false);
+      fileInputRef.current?.click();
+      return;
+    }
+    const result = await pickPhotoFromNativeLibrary();
+    dbg(
+      "file" in result
+        ? `pickPhotoFromNativeLibrary: OK name=${result.file.name} size=${result.file.size} type=${result.file.type}`
+        : "cancelled" in result
+          ? "pickPhotoFromNativeLibrary: cancelled"
+          : `pickPhotoFromNativeLibrary: ERROR = ${result.error}`
+    );
+    // A deliberate cancel stays right here, quietly — not a second picker
+    // on top of one they just backed out of, and not an error either.
+    if ("cancelled" in result) return;
+    if ("error" in result) {
+      setMediaError(`Couldn't open your photo library (${result.error})`);
+      return;
+    }
+    setComposerChoiceOpen(false);
+    await handlePickedFile(result.file);
+    dbg("handlePickedFile finished (library tile)");
+  }
+
   function cancelPending() {
     setPending(null);
     setJustPosted(null);
@@ -704,21 +731,7 @@ export function StoriesBar({
           >
             <button
               type="button"
-              onClick={async () => {
-                setComposerChoiceOpen(false);
-                // On the native app this opens the photo library directly —
-                // no "Take Photo / Photo Library / Choose File" menu first.
-                // Cancelling it just closes here; it does NOT fall through
-                // to the plain picker below (that would pop a second,
-                // uninvited one right after someone deliberately backed
-                // out of the first).
-                if (nativeCameraAvailable()) {
-                  const file = await pickPhotoFromNativeLibrary();
-                  if (file) await handlePickedFile(file);
-                  return;
-                }
-                fileInputRef.current?.click();
-              }}
+              onClick={pickFromLibraryTile}
               className="flex aspect-square flex-col items-center justify-center gap-3 border border-white/15 bg-white/5 text-white hover:bg-white/10"
             >
               <CameraIcon className="h-8 w-8" />
