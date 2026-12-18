@@ -12,6 +12,8 @@ export type NotificationView = {
   pbField: string | null;
   emoji: string | null;
   storyId: string | null;
+  // Optional so older callers that build a NotificationView by hand keep compiling.
+  clipId?: string | null;
   eventWorkout: { eventId: string; number: number } | null;
   wallPost: { id: string; wallOwnerId: string } | null;
   eventResultTag: { id: string } | null;
@@ -37,6 +39,7 @@ function postContentLabel(post: NonNullable<NotificationView["post"]>): string {
 export function notificationText(n: NotificationView): string {
   switch (n.type) {
     case "LIKE":
+      if (n.clipId) return "liked your clip";
       return `liked your ${n.post ? postContentLabel(n.post) : "post"}`;
     case "COMMENT":
       return `commented on your ${n.post ? postContentLabel(n.post) : "post"}`;
@@ -145,6 +148,7 @@ export function notificationText(n: NotificationView): string {
     case "REPORT_ACTIONED":
       return "took action on something you reported — thanks for helping keep the community safe";
     case "MENTION":
+      if (n.clipId) return "tagged you in their clip";
       return n.storyId ? "tagged you in their story" : "mentioned you";
     case "WALL_POST":
       return "posted on your wall";
@@ -169,6 +173,7 @@ export function notificationText(n: NotificationView): string {
  * gallery/PBs, not the actor's.
  */
 export function notificationHref(n: NotificationView, viewerId: string): string {
+  if (n.clipId) return `/clips?clip=${n.clipId}`;
   switch (n.type) {
     case "EVENT_SUBMITTED":
       return "/events/review";

@@ -57,6 +57,7 @@ export const REPORT_TARGET_TYPES = [
   "PB_COMMENT",
   "WALL_POST",
   "WALL_POST_COMMENT",
+  "CLIP",
 ] as const;
 export type ReportTargetTypeOption = (typeof REPORT_TARGET_TYPES)[number];
 

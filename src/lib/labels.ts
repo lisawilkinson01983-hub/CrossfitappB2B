@@ -40,6 +40,7 @@ export const REPORT_TARGET_LABELS: Record<ReportTargetTypeOption, string> = {
   PB_COMMENT: "comment",
   WALL_POST: "wall post",
   WALL_POST_COMMENT: "comment",
+  CLIP: "clip",
 };
 
 export const LEVEL_LABELS: Record<LevelOption, string> = {

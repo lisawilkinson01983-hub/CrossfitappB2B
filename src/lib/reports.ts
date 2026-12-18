@@ -124,6 +124,16 @@ export async function resolveReportTarget(
         href: `/profile/${comment.wallPost.wallOwnerId}?tab=wall`,
       };
     }
+    case "CLIP": {
+      const clip = await prisma.clip.findUnique({ where: { id: targetId } });
+      if (!clip) return null;
+      return {
+        ownerId: clip.userId,
+        contentSnapshot: clip.caption,
+        mediaSnapshot: clip.video ?? clip.photo,
+        href: `/clips?clip=${clip.id}`,
+      };
+    }
   }
 }
 
@@ -161,6 +171,9 @@ export async function removeReportTarget(targetType: ReportTargetTypeOption, tar
       return;
     case "WALL_POST_COMMENT":
       await prisma.wallPostComment.deleteMany({ where: { id: targetId } });
+      return;
+    case "CLIP":
+      await prisma.clip.deleteMany({ where: { id: targetId } });
       return;
   }
 }

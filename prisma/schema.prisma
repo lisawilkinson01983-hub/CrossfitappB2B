@@ -603,6 +603,9 @@ model User {
   stories          Story[]
   storyViews       StoryView[]
   storyMentions    StoryMention[]
+  clips            Clip[]
+  clipLikes        ClipLike[]
+  clipMentions     ClipMention[]
 
   following Follow[] @relation("Following")
   followers Follow[] @relation("Followers")
@@ -2166,6 +2169,61 @@ model StoryView {
   @@index([storyId])
 }
 
+// A short-form photo or video in the Clips tab (Box 2 Box's take on
+// Instagram Reels). Unlike a Story it never expires, and unlike a Post it is
+// always public: every signed-in athlete can see every clip (bar people
+// they've blocked or muted), whether or not they follow its author and even
+// if the author's profile is private — that's how clips reach new people.
+// Exactly one of photo/video is set (see POST /api/clips). Created through
+// the same editor as a story (StoryEditor), so any text the author added is
+// already flattened into the photo or video itself.
+model Clip {
+  id     String @id @default(cuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  photo          String? // served path, e.g. "/media/xyz.jpg" (see src/lib/uploads.ts)
+  video          String?
+  videoThumbnail String?
+
+  caption String?
+
+  createdAt DateTime @default(now())
+
+  likes         ClipLike[]
+  mentions      ClipMention[]
+  notifications Notification[]
+
+  @@index([createdAt])
+  @@index([userId, createdAt])
+}
+
+model ClipLike {
+  id     String @id @default(cuid())
+  clipId String
+  clip   Clip   @relation(fields: [clipId], references: [id], onDelete: Cascade)
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@unique([clipId, userId])
+  @@index([clipId])
+}
+
+// Someone tagged in a clip — same "Tag people" step as a story (see
+// StoryMention), shown as name chips on the clip and notified as a MENTION.
+model ClipMention {
+  id     String @id @default(cuid())
+  clipId String
+  clip   Clip   @relation(fields: [clipId], references: [id], onDelete: Cascade)
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([clipId, userId])
+  @@index([clipId])
+}
+
 model Notification {
   id String @id @default(cuid())
 
@@ -2222,6 +2280,11 @@ model Notification {
   // (via /feed?story=, since a story has no standalone page of its own).
   storyId String?
   story   Story?  @relation(fields: [storyId], references: [id], onDelete: Cascade)
+
+  // Set for MENTION (tagged in a clip) and LIKE (someone liked your clip) —
+  // deep-links to /clips?clip=. See the Clip model.
+  clipId String?
+  clip   Clip?   @relation(fields: [clipId], references: [id], onDelete: Cascade)
 
   // Set for EVENT_WORKOUT_REACTION — which numbered workout was reacted to,
   // so the notification can deep-link to /events/[id]/workouts/[number].
@@ -2294,6 +2357,7 @@ enum ReportTargetType {
   PB_COMMENT
   WALL_POST
   WALL_POST_COMMENT
+  CLIP
 }
 
 enum ReportReason {
