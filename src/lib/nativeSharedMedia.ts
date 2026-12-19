@@ -33,6 +33,29 @@ function plugin(): SharedMediaPlugin | null {
 /** Fired on window when something is shared in while the Clips tab is already open. */
 export const SHARED_MEDIA_EVENT = "b2b:shared-media";
 
+/** Drops a pending share without reading it. */
+export async function clearSharedMedia(): Promise<void> {
+  await plugin()?.clear().catch(() => {});
+}
+
+const ATTEMPT_KEY = "b2b-shared-media-attempt";
+
+/**
+ * True the first time a given pending share is seen in this app session;
+ * false if it was already tried — e.g. opening it crashed the page and the
+ * app reloaded, so the same share is still waiting. Stops a reload loop.
+ */
+export function markSharedMediaAttempt(info: SharedMediaInfo): boolean {
+  const key = `${info.name ?? ""}:${info.size ?? 0}`;
+  try {
+    if (sessionStorage.getItem(ATTEMPT_KEY) === key) return false;
+    sessionStorage.setItem(ATTEMPT_KEY, key);
+  } catch {
+    // no sessionStorage — just carry on
+  }
+  return true;
+}
+
 export async function getPendingSharedMedia(): Promise<SharedMediaInfo | null> {
   const p = plugin();
   if (!p) return null;
@@ -84,16 +107,20 @@ export async function readSharedMedia(
   if (!p || !info.size) return null;
   const parts: Uint8Array[] = [];
   let offset = 0;
-  while (offset < info.size) {
-    const { data, bytesRead } = await p.read({ offset, length: CHUNK });
-    if (!bytesRead) break;
-    const bin = atob(data);
-    const bytes = new Uint8Array(bin.length);
-    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-    parts.push(bytes);
-    offset += bytesRead;
-    onProgress?.(Math.min(1, offset / info.size));
+  try {
+    while (offset < info.size) {
+      const { data, bytesRead } = await p.read({ offset, length: CHUNK });
+      if (!bytesRead) break;
+      const bin = atob(data);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      parts.push(bytes);
+      offset += bytesRead;
+      onProgress?.(Math.min(1, offset / info.size));
+    }
+  } finally {
+    // Cleared whatever happens, so a share that fails can't keep coming back.
+    await p.clear().catch(() => {});
   }
-  await p.clear().catch(() => {});
   return new File(parts as BlobPart[], info.name ?? "shared", { type: normaliseType(info) });
 }

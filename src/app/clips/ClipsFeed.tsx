@@ -65,6 +65,8 @@ export function ClipsFeed({
       try {
         const file = await readSharedMedia(info);
         if (!cancelled && file) setSharedFile(file);
+      } catch (err) {
+        console.error("Couldn't open shared media", err);
       } finally {
         if (!cancelled) setLoadingShared(false);
       }

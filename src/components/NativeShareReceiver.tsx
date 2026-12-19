@@ -2,7 +2,14 @@
 
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
-import { SHARED_MEDIA_EVENT, getPendingSharedMedia, onSharedMedia } from "@/lib/nativeSharedMedia";
+import {
+  SHARED_MEDIA_EVENT,
+  clearSharedMedia,
+  getPendingSharedMedia,
+  markSharedMediaAttempt,
+  onSharedMedia,
+  type SharedMediaInfo,
+} from "@/lib/nativeSharedMedia";
 
 /**
  * In the store app: when a video/photo is shared in from another app (see
@@ -13,7 +20,13 @@ export function NativeShareReceiver() {
   const pathname = usePathname();
 
   useEffect(() => {
-    function open() {
+    function open(info: SharedMediaInfo) {
+      // Already tried this exact share (opening it failed and the page
+      // reloaded) — drop it rather than loop.
+      if (!markSharedMediaAttempt(info)) {
+        void clearSharedMedia();
+        return;
+      }
       if (window.location.pathname === "/clips") {
         window.dispatchEvent(new Event(SHARED_MEDIA_EVENT));
       } else {
@@ -26,9 +39,9 @@ export function NativeShareReceiver() {
     // Skip auth pages — the share stays pending until they're signed in.
     if (pathname?.startsWith("/login") || pathname?.startsWith("/signup")) return;
     getPendingSharedMedia().then((info) => {
-      if (info) open();
+      if (info) open(info);
     });
-    return onSharedMedia(() => open());
+    return onSharedMedia((info) => open(info));
   }, [pathname]);
 
   return null;

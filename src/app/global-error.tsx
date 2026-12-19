@@ -37,6 +37,10 @@ export default function GlobalError({ error }: { error: Error & { digest?: strin
         >
           <p style={{ fontSize: 18, fontWeight: 600, margin: 0 }}>Something went wrong</p>
           <p style={{ fontSize: 15, margin: 0, opacity: 0.7 }}>Reloading usually fixes it.</p>
+          <p style={{ fontSize: 12, margin: 0, opacity: 0.5, maxWidth: 420, wordBreak: "break-word" }}>
+            {error?.name}: {error?.message}
+            {error?.digest ? ` (${error.digest})` : ""}
+          </p>
           <button
             type="button"
             onClick={() => window.location.reload()}
