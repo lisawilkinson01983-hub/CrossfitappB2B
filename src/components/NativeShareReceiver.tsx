@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { SHARED_MEDIA_EVENT, getPendingSharedMedia, onSharedMedia } from "@/lib/nativeSharedMedia";
 
 /**
@@ -10,7 +10,6 @@ import { SHARED_MEDIA_EVENT, getPendingSharedMedia, onSharedMedia } from "@/lib/
  * it. Renders nothing; does nothing on the website.
  */
 export function NativeShareReceiver() {
-  const router = useRouter();
   const pathname = usePathname();
 
   useEffect(() => {
@@ -18,7 +17,10 @@ export function NativeShareReceiver() {
       if (window.location.pathname === "/clips") {
         window.dispatchEvent(new Event(SHARED_MEDIA_EVENT));
       } else {
-        router.push("/clips?shared=1");
+        // A full page load, not router.push: the app may have had this page
+        // open since before the last deploy, and a client-side navigation
+        // would then ask for code the server no longer has.
+        window.location.assign("/clips?shared=1");
       }
     }
     // Skip auth pages — the share stays pending until they're signed in.
@@ -27,7 +29,7 @@ export function NativeShareReceiver() {
       if (info) open();
     });
     return onSharedMedia(() => open());
-  }, [router, pathname]);
+  }, [pathname]);
 
   return null;
 }

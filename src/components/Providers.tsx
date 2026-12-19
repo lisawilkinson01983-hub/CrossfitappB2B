@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { NativePush } from "@/components/NativePush";
 import { NavDepthTracker } from "@/components/NavDepthTracker";
 import { NativeShareReceiver } from "@/components/NativeShareReceiver";
+import { StaleBuildRecovery } from "@/components/StaleBuildRecovery";
 
 export function Providers({ children }: { children: ReactNode }) {
   return (
@@ -12,6 +13,7 @@ export function Providers({ children }: { children: ReactNode }) {
       <NativePush />
       <NavDepthTracker />
       <NativeShareReceiver />
+      <StaleBuildRecovery />
       {children}
     </SessionProvider>
   );
