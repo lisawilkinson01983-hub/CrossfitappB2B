@@ -73,9 +73,20 @@ export function onSharedMedia(cb: (info: SharedMediaInfo) => void): () => void {
   if (!p) return () => {};
   let handle: { remove: () => void } | null = null;
   let cancelled = false;
-  p.addListener("sharedMedia", (info) => {
-    if (info.pending) cb(info);
-  })
+  // In the store app the native bridge's addListener returns the handle
+  // itself, not a promise (only @capacitor/core's wrapper returns one), so
+  // never call .then on it directly — that threw on every page load.
+  let added: ReturnType<SharedMediaPlugin["addListener"]>;
+  try {
+    added = Promise.resolve(
+      p.addListener("sharedMedia", (info) => {
+        if (info?.pending) cb(info);
+      })
+    );
+  } catch {
+    return () => {};
+  }
+  added
     .then((h) => {
       if (cancelled) h.remove();
       else handle = h;

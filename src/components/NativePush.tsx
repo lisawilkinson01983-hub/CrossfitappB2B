@@ -69,13 +69,15 @@ export function NativePush() {
   useEffect(() => {
     const plugin = pushPlugin();
     if (!plugin) return;
-    const handle = plugin.push.addListener("pushNotificationActionPerformed", ({ notification }) => {
+    // Promise.resolve: the native bridge returns the handle directly, not a
+    // promise (see onSharedMedia in src/lib/nativeSharedMedia.ts).
+    const handle = Promise.resolve(plugin.push.addListener("pushNotificationActionPerformed", ({ notification }) => {
       const url = notification.data?.url;
       // Only ever an in-app path — never navigate to another site from a push.
       if (typeof url === "string" && url.startsWith("/") && !url.startsWith("//")) {
         window.location.assign(url);
       }
-    });
+    }));
     return () => {
       handle.then((h) => h.remove()).catch(() => {});
     };
@@ -88,7 +90,7 @@ export function NativePush() {
     if (platform !== "ios" && platform !== "android") return;
 
     const listeners: Promise<Listener>[] = [
-      push.addListener("registration", ({ value }) => {
+      Promise.resolve(push.addListener("registration", ({ value }) => {
         try {
           localStorage.setItem(PUSH_TOKEN_KEY, value);
         } catch {}
@@ -97,8 +99,10 @@ export function NativePush() {
           headers: { "content-type": "application/json" },
           body: JSON.stringify({ token: value, platform }),
         }).catch(() => {});
-      }),
-      push.addListener("registrationError", ({ error }) => console.warn("[push] registration failed:", error)),
+      })),
+      Promise.resolve(
+        push.addListener("registrationError", ({ error }) => console.warn("[push] registration failed:", error))
+      ),
     ];
 
     (async () => {
